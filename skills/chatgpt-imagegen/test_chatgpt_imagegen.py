@@ -1505,7 +1505,7 @@ class OidcPkce(unittest.TestCase):
                                         side_effect=OSError("in use")):
             with self.assertRaises(SystemExit) as cm:
                 cig._oidc_login_interactive()
-        self.assertIn("[private-address]:45898", str(cm.exception))
+        self.assertIn("127.0.0.1:45898", str(cm.exception))
 
 
 class StylePublish(unittest.TestCase):

@@ -183,7 +183,7 @@ Example pagination response:
 For streamable HTTP servers running locally:
 - Enable DNS rebinding protection
 - Validate the `Origin` header on all incoming connections
-- Bind to `[private-address]` rather than `[private-address]`
+- Bind to `127.0.0.1` rather than `0.0.0.0`
 
 ---
 

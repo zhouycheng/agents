@@ -86,7 +86,7 @@ dart run --pause-isolates-on-exit --disable-service-auth-codes --enable-vm-servi
 Extract the coverage data from the running VM service and output it to a JSON file.
 
 ```bash
-dart run coverage:collect_coverage --wait-paused --uri=http://[private-address]:8181/ -o coverage/coverage.json --resume-isolates
+dart run coverage:collect_coverage --wait-paused --uri=http://127.0.0.1:8181/ -o coverage/coverage.json --resume-isolates
 ```
 *Optional: Append `--function-coverage` and `--branch-coverage` to gather deeper metrics (requires Dart VM 2.17.0+).*
 

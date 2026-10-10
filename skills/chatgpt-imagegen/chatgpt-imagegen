@@ -3569,14 +3569,14 @@ def _oidc_login_interactive() -> dict:
 
     try:
         server = http.server.HTTPServer(
-            ("[private-address]", OIDC_LOOPBACK_PORT), Handler)
+            ("127.0.0.1", OIDC_LOOPBACK_PORT), Handler)
     except OSError as e:
         raise SystemExit(
             "error: drawstyle login callback port "
-            f"[private-address]:{OIDC_LOOPBACK_PORT} is unavailable ({e}). "
+            f"127.0.0.1:{OIDC_LOOPBACK_PORT} is unavailable ({e}). "
             "Close the process using that port and retry.") from None
     try:
-        redirect_uri = f"http://[private-address]:{OIDC_LOOPBACK_PORT}/cb"
+        redirect_uri = f"http://127.0.0.1:{OIDC_LOOPBACK_PORT}/cb"
         query = urllib.parse.urlencode({
             "response_type": "code",
             "client_id": OIDC_CLIENT_ID,
