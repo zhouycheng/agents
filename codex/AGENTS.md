@@ -137,6 +137,14 @@ Commit、push、创建 PR、merge、tag、release、deploy 以及其他会改变
 
 默认使用简体中文沟通；专业术语、代码、API、类型名和其他使用英文更准确的内容保留英文。自然语言输出应清晰、准确、自然，优先表达业务和工程含义，不为了显得专业而堆叠术语、框架或形式化结构。
 
+## 九、身份与路径输出
+
+面向用户的对话、文档、报告、日志和来源引用中，当前用户主目录默认使用 `~`；可执行命令和配置模板使用 `$HOME` 或 `${HOME}`。结构化环境观察与恢复清单沿用 `/Users/User` 占位符。实际读取和执行时由运行环境解析路径；写入输出前将本机真实账号目录及其他身份字段匿名化。公共软件标识、安装来源与第三方许可署名按用途保留。
+
+路径规范覆盖正文、代码块、Markdown 链接文字、目标、标题、引用式链接定义，以及图片、HTML 和其他 URI 的目标；URL 编码后的内容也按解码后的身份信息检查。项目文档内可使用不含身份信息且可解析的相对链接；回答中引用用户主目录内的本机文件时，使用行内代码展示，例如 `~/.local/state/env/overview.md`。需要真实账号目录才能解析的链接改用路径文本，匿名占位路径也以文本展示，保证输出中的链接指向有效目标。
+
+发送或保存前复核完整输出，包括工具结果的摘要、异常信息和链接元数据。本机连接参数、设备实际地址、凭据和账号数据保存在仓库外的私有配置中，输出只保留用途、字段定义和配置引用。
+
 ## 工作站状态入口
 
-在这台机器上，期望配置由 `~/.agents/workstation/macos/manifest/` 管理；本机实际状态由 `~/.agents/workstation/bin/workstation inventory refresh` 写入 `~/.local/state/env/inventory.json`。需要使用开发能力时先看 `~/.codex/environment/INDEX.md` 和清单的 `generated_at`、`config_digest`、各分区 `status`。超过 12 小时、配置摘要变化、分区为 `unknown` 或即将进行依赖特定能力的操作时，定向核验，不凭历史快照断言当前可用。部署和安装遵循工作站项目技能，清单不会替代项目内的验证。
+本机环境用于帮助新会话定位能力，以及支持开发环境恢复。先读 `~/.codex/environment/INDEX.md` 和 `~/.local/state/env/overview.md`，明细按需通过 `~/.agents/workstation/bin/workstation inventory find <关键词> --json` 查询。长期配置由 `~/.agents/workstation/macos/manifest/` 管理；`inventory refresh` 更新仓库外的概览与索引，`inventory export` 生成可审阅的恢复候选。核对 `generated_at`、`config_digest`、分区与来源状态；超过 12 小时、配置变化或来源为 `unknown` 时刷新。安装来源、当前进程可发现状态与实际核验结果分别判断，项目依赖按任务定向验证。路径与来源引用遵循“身份与路径输出”规则。部署、安装和恢复按明确授权执行。

@@ -11,7 +11,7 @@ bin/workstation inventory status
 bin/workstation inventory show
 ```
 
-清单包含 `generated_at`、`config_digest` 和 `sections`。所需分区位于 `sections.packages`、`sections.capabilities`、`sections.shell` 或 `sections.android_flutter`；先核对分区 `status`。超过 12 小时或配置摘要变化时执行 `bin/workstation inventory refresh`；`unknown` 表示探测失败，上一份成功观察值只供排障。
+先读 `~/.local/state/env/overview.md`。JSON 清单包含 `generated_at`、`config_digest`、`sections` 与 `index`：四个健康分区保留，`index.sources` 记录采集时间和完整性，`index.records` 保存应用、包、命令、运行时、SDK、宿主和技能明细。使用 `inventory find <关键词> --json` 查询；超过 12 小时或配置摘要变化时刷新。`unknown` 表示探测失败，上一份成功观察值带原观察时间保留供排障。
 
 | 需要确认的内容 | 入口 | 核验方式 |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ android_env check → prepare → verify
 
 `~/.codex/AGENTS.md` 和 `~/.codex/environment` 由 `bin/workstation apply codex` 链接到 `~/.agents/codex/`。自管技能在 `~/.agents/skills/` 维护；同步到其他已安装宿主的方式见 [技能目录](../../skills/README.md#宿主同步)。宿主自带技能、插件、认证和会话由宿主管理。
 
-FreeCAD 等应用工具还需要目标应用和 RPC 服务就绪；CodeGraph 按项目初始化、同步后查询。浏览器、文档运行时和其他内置工具以当前会话提供的能力为准。设备专属路径可记录在未提交的 `local.md`。
+FreeCAD 等应用工具还需要目标应用和 RPC 服务就绪；CodeGraph 按项目初始化、同步后查询。浏览器、文档运行时和其他内置工具以当前会话提供的能力为准。设备专属连接信息通过仓库外的 `~/.config/agents/private.json` 管理；来源、路径和版本等通用信息由索引记录。
 
 ## 操作边界
 

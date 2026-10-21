@@ -100,7 +100,7 @@ Keep only essential workflow and procedural instructions in SKILL.md. Move detai
 
 For reference on structure and style:
 
-- [resolve-merge-conflicts](../../resolve-merge-conflicts/SKILL.md) - Sequential workflow with reusable script commands
+- [work-delivery-log](../work-delivery-log/SKILL.md) - Sequential workflow with reusable script commands
 - [workstation-provision](../../workstation/workstation-provision/SKILL.md) - A focused workflow with detailed format guidance in a reference file
 
 ## Best Practices

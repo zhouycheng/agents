@@ -20,10 +20,10 @@ disable-model-invocation: true
 所有命令使用当前宿主可运行的 Python 3.9+，例如：
 
 ```sh
-python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py preflight --host codex
-python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py inspect --token TOKEN --id ID
-python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py batch --token TOKEN
-python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py archive --token TOKEN
+python3 "$HOME/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py" preflight --host codex
+python3 "$HOME/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py" inspect --token TOKEN --id ID
+python3 "$HOME/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py" batch --token TOKEN
+python3 "$HOME/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py" archive --token TOKEN
 ```
 
 ## 成果与文案
@@ -71,7 +71,7 @@ python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/del
 用户明确提供完成事项时，把原文保存在本次状态临时目录，调用：
 
 ```sh
-python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py supplement --token TOKEN --date 2026-10-11 --text-file NOTES.txt
+python3 "$HOME/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py" supplement --token TOKEN --date 2026-10-11 --text-file NOTES.txt
 ```
 
 日期缺失时使用本次上海日期并明确说明；一项独立工作一份补充，分析后按相同流程写入。相同日期与相同文本自动去重，原文持久保存在 SQLite，可由另一宿主续办。补充明确对应已有目录成果时，将信息用于该成果的分析，避免再新建同一工作。只接入目录与用户补充，本 Skill 不修改其他自动化或原始工作待办笔记。
