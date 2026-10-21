@@ -17,6 +17,8 @@ jobs:
           persist-credentials: false
       - name: Test skill synchronization
         run: python3 -m unittest discover -s skills/scripts -p 'test_*.py'
+      - name: Test skill discovery and reporting
+        run: python3 -m unittest discover -s skills/agent-workflows/skill-doctor/scripts -p 'test_*.py'
       - name: Test workstation safeguards
         run: python3 -m unittest discover -s workstation/scripts -p 'test_*.py'
       - name: Check shell syntax

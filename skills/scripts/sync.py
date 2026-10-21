@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from dataclasses import field
 from pathlib import Path
 from typing import Sequence, TextIO
+from uuid import uuid4
 
 
 AGENT_NAMES = (
@@ -32,6 +33,7 @@ class AgentTarget:
 @dataclass
 class SyncSummary:
     created: int = 0
+    updated: int = 0
     unchanged: int = 0
     ignored: list[Path] = field(default_factory=list)
     failures: list[tuple[Path, str]] = field(default_factory=list)
@@ -67,21 +69,39 @@ def discover_targets(
 
 
 def discover_skills(repo_root: Path) -> list[Path]:
-    """Find direct child skill directories containing a regular SKILL.md."""
+    """Find skill packages recursively, retaining each package's boundaries."""
 
     skills: list[Path] = []
-    for child in repo_root.iterdir():
-        if child.name.startswith(".") or child.is_symlink():
-            continue
-        if child.is_dir() and (child / "SKILL.md").is_file():
-            skills.append(child)
+    pending = [repo_root]
+    while pending:
+        for child in pending.pop().iterdir():
+            if child.name.startswith(".") or child.is_symlink() or not child.is_dir():
+                continue
+            if (child / "SKILL.md").is_file():
+                skills.append(child)
+            else:
+                pending.append(child)
+    _validate_source_names(skills)
     return sorted(skills, key=lambda path: path.name.casefold())
+
+
+def _validate_source_names(sources: Sequence[Path]) -> None:
+    by_name: dict[str, list[Path]] = {}
+    for source in sources:
+        by_name.setdefault(source.name.casefold(), []).append(source)
+    conflicts = [paths for paths in by_name.values() if len(paths) > 1]
+    if conflicts:
+        details = "\n".join(
+            "  " + ", ".join(str(path) for path in sorted(paths))
+            for paths in sorted(conflicts, key=lambda paths: paths[0].name.casefold())
+        )
+        raise ValueError(f"Duplicate skill directory names:\n{details}")
 
 
 def _same_directory(left: Path, right: Path) -> bool:
     try:
         return left.resolve() == right.resolve()
-    except OSError:
+    except (OSError, RuntimeError):
         return left.absolute() == right.absolute()
 
 
@@ -93,14 +113,29 @@ def _ensure_skills_directory(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
 
 
-def sync_skill(source: Path, target_skills: Path, summary: SyncSummary) -> None:
-    """Create missing links and preserve every existing destination."""
+def sync_skill(
+    source: Path,
+    target_skills: Path,
+    summary: SyncSummary,
+    *,
+    repo_root: Path | None = None,
+) -> None:
+    """Create skill links and atomically redirect this repository's moved links."""
 
     destination = target_skills / source.name
     try:
         if os.path.lexists(destination):
             if destination.is_symlink() and _same_directory(destination, source):
                 summary.unchanged += 1
+            elif repo_root is not None and _owned_skill_link(destination, source, repo_root):
+                temporary = target_skills / f".{source.name}.sync-{uuid4().hex}"
+                try:
+                    os.symlink(str(source.resolve()), str(temporary), target_is_directory=True)
+                    os.replace(temporary, destination)
+                finally:
+                    if temporary.is_symlink():
+                        temporary.unlink()
+                summary.updated += 1
             else:
                 summary.ignored.append(destination)
             return
@@ -109,6 +144,21 @@ def sync_skill(source: Path, target_skills: Path, summary: SyncSummary) -> None:
         summary.created += 1
     except (OSError, ValueError) as error:
         summary.failures.append((destination, str(error)))
+
+
+def _owned_skill_link(destination: Path, source: Path, repo_root: Path) -> bool:
+    if not destination.is_symlink():
+        return False
+    old_target = destination.readlink()
+    if not old_target.is_absolute():
+        old_target = destination.parent / old_target
+    try:
+        return (
+            old_target.name.casefold() == source.name.casefold()
+            and old_target.resolve().is_relative_to(repo_root.resolve())
+        )
+    except (OSError, RuntimeError):
+        return False
 
 
 def sync_target(
@@ -123,12 +173,13 @@ def sync_target(
         summary.failures.append((target.skills, "target is the repository itself"))
         return
     try:
+        _validate_source_names(sources)
         _ensure_skills_directory(target.skills)
     except (OSError, ValueError) as error:
         summary.failures.append((target.skills, str(error)))
         return
     for source in sources:
-        sync_skill(source, target.skills, summary)
+        sync_skill(source, target.skills, summary, repo_root=repo_root)
 
 
 def _read_key_unix() -> str:
@@ -211,6 +262,7 @@ def select_targets(targets: Sequence[AgentTarget], output: TextIO = sys.stdout) 
 def _print_summary(summary: SyncSummary, targets: Sequence[AgentTarget], output: TextIO) -> None:
     output.write("\nSync complete.\n")
     output.write(f"  Created: {summary.created}\n")
+    output.write(f"  Updated: {summary.updated}\n")
     output.write(f"  Unchanged: {summary.unchanged}\n")
     output.write(f"  Ignored: {len(summary.ignored)}\n")
     if summary.ignored:
@@ -247,7 +299,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("No supported agent installations were found.")
         return 0
 
-    sources = discover_skills(repo_root)
+    try:
+        sources = discover_skills(repo_root)
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
     if not sources:
         print(f"No skill directories found in {repo_root}.")
         return 0
