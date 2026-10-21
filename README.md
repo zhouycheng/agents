@@ -41,8 +41,11 @@ Git 根目录只在 `~/.agents/`；所有模块都是普通目录。工作站声
 python3 -m unittest discover -s skills/scripts -p 'test_*.py'
 python3 -m unittest discover -s skills/agent-workflows/skill-doctor/scripts -p 'test_*.py'
 python3 -m unittest discover -s workstation/scripts -p 'test_*.py'
+python3 -m unittest discover -s skills/agent-workflows/work-delivery-log/scripts -p 'test_*.py'
+python3 -m unittest discover -s skills/design-media/chatgpt-imagegen -p 'test_*.py'
+python3 workstation/scripts/check_project.py --links
 ```
 
 技能同步逻辑和非平凡部署逻辑修改分别运行上述对应测试。提交、推送和部署按明确授权执行。
 
-GitHub Actions 在 macOS 上执行技能同步、技能发现与评估、工作站三组隔离测试及 Shell 语法检查。测试使用临时目录；工作站测试覆盖受管块边界、资产冲突、权限检查、包声明事务和状态报告。
+GitHub Actions 在 macOS 上执行技能同步、技能发现与评估、工作站、成果账本和图片工具的隔离测试，并检查 Shell 语法、信息规则、历史和本地链接。测试使用临时目录；工作站测试覆盖受管块边界、资产冲突、权限检查、包声明事务、状态报告与恢复候选。
