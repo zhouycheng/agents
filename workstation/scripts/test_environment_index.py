@@ -1,13 +1,26 @@
+import contextlib
+import io
 import json
+import os
 from pathlib import Path
+import plistlib
 import subprocess
+import tempfile
 import unittest
 from unittest import mock
 
 import check_project
 import inventory
-from privacy import clean, expand_path, path_ref
+import inventory_sources
+from privacy import clean, expand_path, path_ref, text
+import recovery
 from prepare_history import historical_text, remove_tool_refs
+
+
+def snapshot():
+    return dict(schema_version=2, generated_at=inventory.inventory_sources.now(), config_digest='digest',
+                sections={name: {'status': 'ok'} for name in inventory.REQUIRED_SECTIONS},
+                index={'records': [], 'sources': {'applications': {'status': 'ok', 'count': 0}}})
 
 
 class PrivacyTests(unittest.TestCase):
@@ -58,6 +71,18 @@ class PrivacyTests(unittest.TestCase):
         self.assertEqual(result[0]['rule'], 'network_address')
         self.assertNotIn(ipv6, json.dumps(result))
 
+    def test_recovery_version_operands_are_scoped_to_the_manifest(self):
+        policy = json.loads(check_project.POLICY.read_text())
+        version = '.'.join(('0', '6', '4', '1'))
+        payload = json.dumps({'command': ['gem', 'install', 'example', '--version', version]}, indent=2)
+        path = 'workstation/macos/manifest/recovery.json'
+        self.assertEqual(check_project.findings(payload, path, policy), [])
+        self.assertEqual(historical_text(payload.encode(), path, policy).decode(), payload)
+        self.assertEqual(check_project.findings(payload, 'new_configuration.json', policy)[0]['rule'],
+                         'network_address')
+        bare = json.dumps({'endpoint': version}, indent=2)
+        self.assertEqual(check_project.findings(bare, path, policy)[0]['rule'], 'network_address')
+
     def test_history_normalization_keeps_protocol_constants_and_hides_device_data(self):
         policy = json.loads(check_project.POLICY.read_text())
         home = '/'.join(('', 'Users', 'Account', 'project'))
@@ -68,6 +93,173 @@ class PrivacyTests(unittest.TestCase):
         self.assertNotIn(home, result)
         self.assertNotIn(device, result)
         self.assertIn(public, result)
+
+
+class InventorySchemaTests(unittest.TestCase):
+    def test_empty_or_incomplete_sections_are_invalid(self):
+        value = snapshot()
+        value['sections'] = {}
+        with self.assertRaisesRegex(ValueError, 'missing_inventory_sections'):
+            inventory.validate_snapshot(value)
+        self.assertEqual(inventory.freshness(value), 'unknown')
+
+    def test_malformed_source_metadata_is_rejected(self):
+        for sources in ([], {'applications': None}):
+            value = snapshot()
+            value['index']['sources'] = sources
+            with self.assertRaises(ValueError):
+                inventory.validate_snapshot(value)
+
+    def test_old_snapshot_is_readable_and_requires_refresh(self):
+        value = snapshot()
+        value['schema_version'] = 1
+        with mock.patch.object(inventory, 'config_digest', return_value='digest'):
+            self.assertEqual(inventory.freshness(value), 'stale')
+
+    def test_failed_source_prevents_healthy_status(self):
+        value = snapshot()
+        value['index']['sources']['applications']['status'] = 'unknown'
+        self.assertFalse(inventory.healthy(value))
+
+    def test_current_command_context_is_separate_from_snapshot(self):
+        value = snapshot()
+        original = json.dumps(value)
+        with mock.patch.object(inventory.shutil, 'which', return_value='/host/codex-runtimes/dependencies/pnpm'), \
+                mock.patch.object(inventory, 'freshness', return_value='fresh'):
+            result = inventory.find(value, 'pnpm')
+        self.assertEqual(result['records'][0]['source'], 'host_runtime')
+        self.assertEqual(json.dumps(value), original)
+
+    def test_refresh_sanitizes_previous_values_and_writes_matching_overview(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory)
+            previous = snapshot()
+            previous['sections']['shell']['diagnostic'] = str(Path.home() / 'private-file')
+            packages = dict(status='ok', observation_status='ok', npm_status='ok',
+                            shell={'status': 'drift'}, installed={})
+            with mock.patch.object(inventory, 'STATE', state), \
+                    mock.patch.object(inventory, 'SNAPSHOT', state / 'inventory.json'), \
+                    mock.patch.object(inventory, 'OVERVIEW', state / 'overview.md'), \
+                    mock.patch.object(inventory, 'load_snapshot', return_value=previous), \
+                    mock.patch.object(inventory, 'package_section', return_value=packages), \
+                    mock.patch.object(inventory, 'command_section', return_value={'status': 'ok'}), \
+                    mock.patch.object(inventory, 'android_section', return_value={'status': 'ok'}), \
+                    mock.patch.object(inventory.inventory_sources, 'collect', return_value=previous['index']), \
+                    mock.patch.object(inventory, 'config_digest', return_value='digest'), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(inventory.refresh(), 1)
+            payload = json.loads((state / 'inventory.json').read_text())
+            self.assertNotIn(str(Path.home()), (state / 'inventory.json').read_text())
+            self.assertIn('last_successful', payload['sections']['shell'])
+            self.assertEqual((state / 'overview.md').read_text(), inventory.overview(payload))
+            self.assertEqual((state / 'inventory.json').stat().st_mode & 0o777, 0o600)
+
+    def test_android_configuration_and_cache_are_distinct(self):
+        output = 'TOOL\tflutter\t1.2.3\nMISSING\thttps://example.invalid/gradle.zip\t/cache\n'
+        result = subprocess.CompletedProcess([], 2, output, 'zsh deployment differs; run configuration deployment')
+        with mock.patch.object(inventory, 'run_local', return_value=result):
+            section = inventory.android_section()
+        self.assertEqual(section['tool_status'], 'ok')
+        self.assertEqual(section['sdk_status'], 'ok')
+        self.assertEqual(section['configuration_status'], 'drift')
+        self.assertEqual(section['cache_status'], 'missing')
+
+
+class SourceTests(unittest.TestCase):
+    def test_java_launcher_reports_the_runtime_installation_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'java'
+            binary.write_text('#!/bin/sh\n')
+            binary.chmod(0o755)
+            version = '.'.join(('21', '0', '12', '1'))
+            def run(command, **kwargs):
+                return subprocess.CompletedProcess(command, 0, '',
+                    'Property settings:\n    java.home = /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home\nopenjdk version "' + version + '"\n')
+            with mock.patch.dict(os.environ, {'ANDROID_HOME': str(root / 'sdk')}):
+                result = inventory_sources.collect({}, run, str(root), root, home=root, app_roots=[root / 'Applications'])
+            java = next(item for item in result['records'] if item['kind'] == 'runtime' and item['name'] == 'java')
+            self.assertEqual(java['installation_source'], 'homebrew')
+            self.assertEqual(java['version'], version)
+            self.assertTrue(java['verified'])
+
+    def test_application_bundle_identity_survives_name_variant(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            app = root / 'FreeCAD Weekly.app/Contents'
+            app.mkdir(parents=True)
+            (app / 'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='org.freecad.FreeCAD',
+                                                                  CFBundleShortVersionString='27.1.0')))
+            records, errors = inventory_sources.application_records([root])
+            self.assertEqual(errors, [])
+            self.assertEqual(records[0]['bundle_id'], 'org.freecad.FreeCAD')
+            self.assertEqual(records[0]['name'], 'FreeCAD Weekly')
+
+    def test_source_timeout_does_not_discard_other_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binaries = root / 'bin'
+            binaries.mkdir()
+            uv = binaries / 'uv'
+            uv.write_text('#!/bin/sh\n')
+            uv.chmod(0o755)
+            app = root / 'Applications/Example.app/Contents'
+            app.mkdir(parents=True)
+            (app / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier': 'org.example.app'}))
+            def run(command, **kwargs):
+                raise subprocess.TimeoutExpired('probe', 20)
+            with mock.patch.dict(os.environ, {'ANDROID_HOME': str(root / 'sdk')}):
+                result = inventory_sources.collect({}, run, str(binaries), root, home=root,
+                                                   app_roots=[root / 'Applications'])
+            self.assertEqual(result['sources']['uv']['status'], 'unknown')
+            self.assertEqual(result['sources']['applications']['status'], 'ok')
+            self.assertTrue(any(item['kind'] == 'application' for item in result['records']))
+
+
+class RecoveryTests(unittest.TestCase):
+    def test_candidates_preserve_intent_versions_and_stage_order(self):
+        value = snapshot()
+        gem_version = '.'.join(('0', '6', '4', '1'))
+        value['sections']['packages']['declared'] = [{'type': 'brew', 'name': 'node'}]
+        value['index']['records'] = [
+            inventory_sources.record('package', 'node', 'homebrew', version='26.9.0', manager='brew', direct=True),
+            inventory_sources.record('package', 'extra', 'homebrew', version='1.0.0', manager='brew', direct=True),
+            inventory_sources.record('package', 'dependency', 'homebrew', manager='brew', direct=False),
+            inventory_sources.record('runtime', 'Python', 'uv', version='3.12.14', manager='uv-python'),
+            inventory_sources.record('runtime', 'stable', 'rustup', version='1.98.1', manager='rustup', default=True),
+            inventory_sources.record('package', 'global-tool', 'npm', version='1.0.0', manager='npm'),
+            inventory_sources.record('package', 'example-gem', 'gem', version=gem_version, manager='gem'),
+            inventory_sources.record('application', 'Manual App', 'applications', '/Applications/Manual App.app'),
+        ]
+        result = recovery.export(value, inventory.MANIFEST)
+        by_name = {item['name']: item for item in result['items']}
+        self.assertTrue(by_name['node']['confirmed'])
+        self.assertEqual(by_name['node']['stage'], recovery.STAGES[1])
+        self.assertEqual(by_name['node']['version_requirement'], '26.9.0')
+        self.assertFalse(by_name['extra']['confirmed'])
+        self.assertNotIn('dependency', by_name)
+        self.assertEqual(by_name['Python']['command'], ['uv', 'python', 'install', '3.12.14'])
+        self.assertEqual(by_name['stable']['post_commands'], [['rustup', 'default', '1.98.1']])
+        self.assertEqual(by_name['example-gem']['command'], ['gem', 'install', 'example-gem', '--version', gem_version])
+        self.assertEqual(by_name['Manual App']['status'], '安装来源待补充')
+        self.assertLess(result['items'].index(by_name['node']), result['items'].index(by_name['global-tool']))
+        self.assertLess(result['items'].index(by_name['Python']), result['items'].index(by_name['global-tool']))
+        document = recovery.markdown(result)
+        positions = [document.index('## ' + stage) for stage in recovery.STAGES]
+        self.assertEqual(positions, sorted(positions))
+        self.assertLess(document.index('xcode-select --install'), document.index('brew install extra'))
+        self.assertLess(document.index('语言工具安装入口'), document.index('uv python install'))
+
+    def test_recovery_component_runs_with_an_isolated_home(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            (home / '.agents').symlink_to(inventory.ROOT.parent, target_is_directory=True)
+            environment = {**os.environ, 'HOME': str(home), 'WORKSTATION_TEST_MODE': '1'}
+            command = [str(home / '.agents/workstation/bin/workstation'), 'apply', 'codex']
+            result = subprocess.run(command, env=environment, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0)
+            self.assertTrue((home / '.codex/environment').is_symlink())
+            self.assertTrue((home / '.codex/AGENTS.md').is_symlink())
 
 
 if __name__ == '__main__':

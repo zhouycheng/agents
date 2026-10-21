@@ -190,13 +190,23 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('check', help='read-only desired-versus-observed check')
     inventory = sub.add_parser('inventory', help='local inventory')
-    inventory.add_argument('action', choices=('refresh', 'show', 'status'))
+    inventory.add_argument('action', choices=('refresh', 'show', 'status', 'overview', 'find', 'export'))
+    inventory.add_argument('query', nargs='?')
+    inventory.add_argument('--json', action='store_true')
+    inventory.add_argument('--format', choices=('json', 'markdown'), default='json')
     component = sub.add_parser('apply', help='deploy one component')
     component.add_argument('component', choices=('codex', 'shell', 'android', 'gui'))
     sub.add_parser('verify', help='verify deployed configuration')
     args = parser.parse_args()
     if args.command == 'inventory':
-        return run(sys.executable, ROOT / 'scripts/inventory.py', args.action)
+        command = [sys.executable, ROOT / 'scripts/inventory.py', args.action]
+        if args.query:
+            command.append(args.query)
+        if args.json:
+            command.append('--json')
+        if args.action == 'export':
+            command.extend(['--format', args.format])
+        return run(*command, public_output=True)
     if args.command == 'apply':
         return apply(args.component)
     if args.command == 'verify':

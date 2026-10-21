@@ -17,6 +17,10 @@
 
 自管技能位于 `~/.agents/skills/`，共用本目录声明和 `workstation/scripts/`。实际状态位于仓库外的 `~/.local/state/env/inventory.json`；`bin/workstation inventory refresh` 将观察结果原子写入该文件。失败分区标为 `unknown`，上一份成功观察值只供排障。
 
+同目录的 `overview.md` 是新会话的摘要入口。`inventory export` 输出经过信息规范处理的恢复候选，审阅后保存为本目录的 `recovery.json`；自动采集持续更新仓库外状态。恢复顺序和安装渠道见 [恢复说明](../../RECOVERY.md)。
+
+用户路径采用 `/Users/User` 展示，模板使用 `$HOME`。设备地址、私有连接和凭据由仓库外私有配置管理；字段定义与公开协议例外见 `privacy-policy.json`。
+
 Brewfile 按人工确认的安装意图维护。探测结果用于对比差异；用 `brew bundle dump` 覆盖声明会丢失这一意图。
 
 ## 包声明

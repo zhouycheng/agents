@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-from privacy import HOME_PATH, addresses, text
+from privacy import HOME_PATH, addresses, text, version_operand
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,12 +33,14 @@ def findings(content, path, policy):
         return value
     allowed = {item['value'] for item in policy.get('public_addresses', [])
                if any(canonical(path) == canonical(approved) for approved in item['paths'])}
-    for number, line in enumerate(content.splitlines(), 1):
+    lines = content.splitlines()
+    for number, line in enumerate(lines, 1):
         for match in HOME_PATH.finditer(line):
             if match.group() not in ('/Users/User', '/home/User'):
                 result.append(dict(file=text(path), line=number, rule='user_directory'))
         for match, address in addresses(line, contextual=True):
-            if re.search(r'["\'](?:[\w_]*version|version_requirement|build)["\']\s*:\s*["\'][^"\']*$', line[:match.start()], re.I):
+            if (version_operand(line, lines[number - 2] if number > 1 else '', path)
+                    or re.search(r'["\'](?:[\w_]*version|version_requirement|build)["\']\s*:\s*["\'][^"\']*$', line[:match.start()], re.I)):
                 continue
             if str(address) not in allowed:
                 result.append(dict(file=text(path), line=number, rule='network_address'))

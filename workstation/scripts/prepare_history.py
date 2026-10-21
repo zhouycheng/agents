@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 import check_project
-from privacy import CREDENTIAL, HOME_PATH, PRIVATE_KEY, addresses, text
+from privacy import CREDENTIAL, HOME_PATH, PRIVATE_KEY, addresses, text, version_operand
 
 
 def canonical(path):
@@ -34,11 +34,13 @@ def historical_text(data, filename, policy):
     allowed = {item['value'] for item in policy['public_addresses']
                if any(canonical(filename) == canonical(path) for path in item['paths'])}
     lines = []
-    for line in value.splitlines(keepends=True):
+    source_lines = value.splitlines(keepends=True)
+    for number, line in enumerate(source_lines):
         for match, address in reversed(list(addresses(line, contextual=True))):
             if str(address) in allowed:
                 continue
-            if re.search(r'["\'](?:[\w_]*version|version_requirement|build)["\']\s*:\s*["\'][^"\']*$', line[:match.start()], re.I):
+            if (version_operand(line, source_lines[number - 1] if number else '', filename)
+                    or re.search(r'["\'](?:[\w_]*version|version_requirement|build)["\']\s*:\s*["\'][^"\']*$', line[:match.start()], re.I)):
                 continue
             replacement = 'default' if '/sbin/route -n get ' in line else '[private-address]'
             line = line[:match.start()] + replacement + line[match.end():]

@@ -29,6 +29,12 @@ def addresses(value, contextual=False):
         yield match, address
 
 
+def version_operand(line, previous_line, path):
+    return (path.removeprefix('workstation/') == 'macos/manifest/recovery.json'
+            and previous_line.strip() == '"--version",'
+            and re.fullmatch(r'\s*"\d+(?:\.\d+){1,3}(?:[-+._][\w.-]+)?",?\s*', line) is not None)
+
+
 def text(value):
     value = HOME_PATH.sub('/Users/User', str(value))
     value = PRIVATE_KEY.sub('[private-key]', value)

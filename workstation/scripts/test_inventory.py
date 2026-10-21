@@ -31,7 +31,9 @@ class InventoryTests(unittest.TestCase):
         for freshness, status, expected in (('fresh', 'ok', 0), ('stale', 'ok', 1),
                                             ('fresh', 'missing', 1), ('fresh', 'unknown', 1)):
             with self.subTest(freshness=freshness, status=status):
-                snapshot = {'generated_at': 'test', 'sections': {'shell': {'status': status}}}
+                snapshot = {'schema_version': 1, 'generated_at': 'test', 'config_digest': 'digest',
+                            'sections': {name: {'status': 'ok'} for name in inventory.REQUIRED_SECTIONS}}
+                snapshot['sections']['shell']['status'] = status
                 with mock.patch.object(inventory, 'load_snapshot', return_value=snapshot), mock.patch.object(
                         inventory, 'freshness', return_value=freshness), mock.patch(
                         'sys.argv', ['inventory', 'status']), contextlib.redirect_stdout(io.StringIO()):

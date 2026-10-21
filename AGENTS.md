@@ -29,7 +29,7 @@
 
 ### 工作站配置
 
-工作站命令以 `~/.agents/workstation` 为工作目录。改动前读取 `workstation/AGENTS.md` 和对应技能；从只读的 `bin/workstation check` 与 `bin/workstation inventory status` 开始。配置声明只在 `workstation/macos/manifest/` 维护，机器观察写入仓库外的 `~/.local/state/env/inventory.json`。当 `generated_at` 超过 12 小时、`config_digest` 变化、所需分区为 `unknown` 或任务依赖某项能力时，运行 `bin/workstation inventory refresh` 并核对对应分区。刷新只更新观察记录，不等于部署，也不证明目标应用或当前进程可用。
+工作站命令以 `~/.agents/workstation` 为工作目录。改动前读取 `workstation/AGENTS.md` 和对应技能；从只读的 `bin/workstation check` 与 `bin/workstation inventory status` 开始。配置声明只在 `workstation/macos/manifest/` 维护，机器观察写入仓库外的 `~/.local/state/env/inventory.json`，新会话先读同目录的 `overview.md` 并按需通过 `inventory find` 查询。`inventory export` 生成可审阅的恢复候选，审阅后纳入 manifest。当 `generated_at` 超过 12 小时、`config_digest` 变化、所需分区为 `unknown` 或任务依赖某项能力时，运行 `bin/workstation inventory refresh` 并核对对应分区。刷新只更新观察记录，不等于部署，也不证明目标应用或当前进程可用。
 
 安装、升级或配置组件前，先核对期望与实际差异及影响范围。按用户授权选择单个组件部署，再运行相应 `verify` 并刷新 inventory。Android / Flutter 变更按工作站规则核对模板、可信校验值及 `android_env check → prepare → verify`。Brewfile 记录安装意图，不代表批量安装授权。
 

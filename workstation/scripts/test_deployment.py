@@ -74,6 +74,21 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(data['ProgramArguments'], ['/bin/sh', str(ROOT / 'macos/manifest/launchagents/set-flutter-mirror-env.sh'), 'mirror'])
         self.assertTrue(data['RunAtLoad'])
 
+    def test_android_and_gui_restore_into_the_selected_home(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            with mock.patch.object(workstation, 'HOME', home), \
+                    mock.patch.object(workstation, 'TEST_MODE', True), \
+                    mock.patch.object(workstation, 'run', return_value=0):
+                workstation.apply('android')
+                workstation.apply('gui')
+            self.assertIn(str(home / 'Library/Android/sdk'), (home / '.androidrc').read_text())
+            self.assertTrue((home / '.gradle/init.d/10-codex-android-mirrors.init.gradle').is_symlink())
+            for kind in ('flutter', 'inventory'):
+                data, label = workstation.gui_plist(kind)
+                installed = plistlib.loads((home / 'Library/LaunchAgents' / (label + '.plist')).read_bytes())
+                self.assertTrue(installed['StandardOutPath'].startswith(str(home)))
+
 
 if __name__ == '__main__':
     unittest.main()

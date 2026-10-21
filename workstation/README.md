@@ -24,6 +24,8 @@ Git 负责保存可复现的配置声明与部署逻辑；当前机器的实际�
 ~/.local/state/env/inventory.json
 ```
 
+新会话先读同目录的 `overview.md`，再按需查询索引。概览、查询与可提交恢复候选共同服务于能力定位和开发环境恢复，见 [恢复说明](RECOVERY.md)。
+
 这样可以把“工作站应该是什么状态”和“当前机器实际是什么状态”分开管理，并通过统一命令完成检查、部署与验证。
 
 ## 快速开始
@@ -62,6 +64,9 @@ Shell 检查覆盖受管块、补全资产和目录权限。受管块的起止�
 | `apply <component>` | 部署指定组件，目前支持 `codex`、`shell`、`android`、`gui` |
 | `inventory refresh` | 刷新本机状态快照 |
 | `inventory status` | 查看 inventory 的更新时间与状态摘要 |
+| `inventory overview` | 读取一页系统、运行时与宿主概览 |
+| `inventory find <关键词> [--json]` | 查询来源、版本、路径及当前进程入口 |
+| `inventory export [--format markdown]` | 生成 JSON 恢复候选或分阶段恢复步骤 |
 | `verify` | 验证已部署配置是否正确落位 |
 
 工作站技能统一位于 `../skills/workstation/`。使用前读取本模块 `AGENTS.md`，工作目录设为 `~/.agents/workstation`。Codex 全局规则与稳定能力导航位于 `../codex/`。
@@ -83,6 +88,8 @@ android_env check → prepare → verify
 ```
 
 inventory 超过 12 小时，或配置摘要发生变化时，会标记为 `stale`。需要依赖某项具体能力时，再对对应组件做一次定向核验。
+
+索引覆盖应用、全局包、语言运行时、SDK、Agent 宿主与技能。每个来源记录观察时间及完整性；可选来源未安装作为正常发现结果。安装、命令发现与实际核验分别记录。用户目录展示为 `/Users/User`，恢复命令使用 `$HOME`；设备私有配置存放在仓库外。
 
 分区状态使用 `ok`、`drift`、`missing`、`partial`、`unknown` 区分符合声明、存在差异、缺少能力、部分探测成功与探测失败。配置摘要同时覆盖 manifest、工作站入口和探测脚本，脚本修复后需要刷新快照。
 
