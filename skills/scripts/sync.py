@@ -18,6 +18,7 @@ AGENT_NAMES = (
     ("Codex", ".codex"),
     ("Claude", ".claude"),
     ("Gemini", ".gemini"),
+    ("WorkBuddy", ".workbuddy"),
 )
 
 
@@ -50,8 +51,8 @@ def discover_targets(
     """Return installed agent roots and warnings for malformed roots."""
 
     user_home = _home_directory(home)
-    # The four hidden roots have the same layout on both systems. The optional
-    # system argument is retained so callers can exercise platform discovery.
+    # Supported hidden roots share one layout. The optional system argument is
+    # retained so callers can exercise platform discovery.
     del system
 
     targets: list[AgentTarget] = []

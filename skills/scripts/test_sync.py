@@ -182,6 +182,30 @@ class SyncTests(unittest.TestCase):
                 [home / hidden_name / "skills" for _, hidden_name in sync.AGENT_NAMES],
             )
 
+    def test_discovers_workbuddy_and_preserves_local_skill_directories(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            root = home / ".workbuddy"
+            target_skills = root / "skills"
+            local_skill = target_skills / "new-tool"
+            local_skill.mkdir(parents=True)
+            (local_skill / "notes.md").write_text("keep")
+            source = make_skill(home, "repo/coding/new-tool")
+            another_source = make_skill(home, "repo/writing/another-tool")
+
+            targets, warnings = sync.discover_targets(home=home)
+            target = next(target for target in targets if target.name == "WorkBuddy")
+            summary = sync.SyncSummary()
+            sync.sync_target(home / "repo", target, [source, another_source], summary)
+
+            self.assertEqual(warnings, [])
+            self.assertEqual((local_skill / "notes.md").read_text(), "keep")
+            self.assertFalse(local_skill.is_symlink())
+            self.assertEqual((target_skills / "another-tool").resolve(), another_source.resolve())
+            self.assertEqual(summary.ignored, [local_skill])
+            self.assertEqual(summary.created, 1)
+            self.assertEqual(summary.failures, [])
+
     def test_skips_agent_root_files(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

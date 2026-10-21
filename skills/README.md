@@ -145,9 +145,9 @@ python3 ~/.agents/skills/scripts/sync.py
 
 默认源目录是脚本所在仓库的 `skills/`；可用 `--repo /完整/技能目录` 指定其他来源。脚本递归扫描分类目录，发现 `SKILL.md` 后将该目录作为完整技能包，停止向包内递归。隐藏目录和源目录软链接会被跳过。重名技能包会在写入前报告全部冲突路径。
 
-脚本发现已安装的 TRAE CN、Codex、Claude 和 Gemini 根目录，由用户选择同步目标。宿主按技能名逐项建立软链接，指向源目录中的真实位置。正确链接计入 `Unchanged`；本仓库同名技能的位置发生变化时，原子重定向并计入 `Updated`。真实目录、文件和其他来源的链接保留，列入 `Ignored`。
+脚本发现已安装的 TRAE CN、Codex、Claude、Gemini 和 WorkBuddy 根目录，由用户选择同步目标。宿主按技能名逐项建立软链接，指向源目录中的真实位置。正确链接计入 `Unchanged`；本仓库同名技能的位置发生变化时，原子重定向并计入 `Updated`。真实目录、文件和其他来源的链接保留，列入 `Ignored`。
 
-汇总包含 `Created / Updated / Unchanged / Ignored / Failed / Targets`。检查失败和忽略明细，并核对源文件、链接指向及宿主技能清单。WorkBuddy 按已选技能逐项维护链接。
+汇总包含 `Created / Updated / Unchanged / Ignored / Failed / Targets`。检查失败和忽略明细，并核对源文件、链接指向及宿主技能清单。
 
 分类用于组织源文件，技能仍按各自的 `name`、`description` 和 `SKILL.md` 被宿主发现。Codex 会检测技能变化；刷新后在技能清单核对入口，必要时重新启动客户端。
 
