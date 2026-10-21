@@ -5,11 +5,11 @@
 | 任务 | 入口 | 使用前确认 |
 | --- | --- | --- |
 | 搜索、读取网页和 PDF | 当前会话提供的网页工具 | 工具 schema、目标页面和可访问范围 |
-| 网页操作 | 当前会话浏览器、[browser-use](../../skills/browser-use/SKILL.md)、[Tabbit](../../skills/tabbit/SKILL.md) | 浏览器、标签页、登录态及所需操作授权 |
-| 批量检索与提取 | [Firecrawl](../../skills/firecrawl/SKILL.md) | CLI help、认证、额度和支持的命令 |
-| 页面测试 | [Playwright CLI](../../skills/playwright-cli/SKILL.md) | 已有可执行入口和浏览器运行环境 |
+| 网页操作 | 当前会话浏览器、[browser-use](../../skills/browser-research/browser-use/SKILL.md)、[Tabbit](../../skills/tabbit/SKILL.md) | 浏览器、标签页、登录态及所需操作授权 |
+| 批量检索与提取 | [Firecrawl](../../skills/browser-research/firecrawl/SKILL.md) | CLI help、认证、额度和支持的命令 |
+| 页面测试 | [Playwright CLI](../../skills/browser-research/playwright-cli/SKILL.md) | 已有可执行入口和浏览器运行环境 |
 | GitHub 资料 | 当前会话 GitHub 连接器或 `gh` | 仓库访问权限；写入按明确授权执行 |
-| 较大范围调研 | [research](../../skills/research/SKILL.md) | 研究范围、证据要求及委派条件 |
+| 较大范围调研 | [research](../../skills/browser-research/research/SKILL.md) | 研究范围、证据要求及委派条件 |
 
 CLI 安装状态以本机 inventory 和 `command -v` 为准；账号服务还需无副作用读取来核验。优先复用本会话工具和项目已有能力，缺少必要依赖时按相应技能及安装规则处理。
 

@@ -64,7 +64,7 @@ Shell 检查覆盖受管块、补全资产和目录权限。受管块的起止�
 | `inventory status` | 查看 inventory 的更新时间与状态摘要 |
 | `verify` | 验证已部署配置是否正确落位 |
 
-工作站技能统一位于 `../skills/`。使用前读取本模块 `AGENTS.md`，工作目录设为 `~/.agents/workstation`。Codex 全局规则与稳定能力导航位于 `../codex/`。
+工作站技能统一位于 `../skills/workstation/`。使用前读取本模块 `AGENTS.md`，工作目录设为 `~/.agents/workstation`。Codex 全局规则与稳定能力导航位于 `../codex/`。
 
 Android / Flutter 工具升级后，使用下面的流程重新核验环境：
 
@@ -104,7 +104,7 @@ bin/workstation inventory status
 | --- | --- |
 | `macos/manifest/` | Brewfile、能力探测目标、zsh、Android / Gradle 与 GUI 环境声明 |
 | `../codex/` | 部署到 `~/.codex` 的全局规则和能力导航 |
-| `../skills/` | 工作站审计、供给、Android / Flutter、Shell 技能 |
+| `../skills/workstation/` | 工作站审计、供给、Android / Flutter、Shell 技能 |
 | `scripts/` | Brewfile 探测、声明、验证脚本与本机状态生成器 |
 | `bin/workstation` | 工作站检查、状态读取、组件部署与落位验证入口 |
 

@@ -21,8 +21,8 @@ The canonical portable skill is [`SKILL.md`](./SKILL.md). The Claude Code varian
 
 ### Codex and Agent Skills-compatible clients
 
-This skill is maintained within the Agent workspace at `~/.agents/skills/grill-me`.
-For installed hosts, use the repository's [synchronization workflow](../README.md#宿主同步):
+This skill is maintained within the Agent workspace at `~/.agents/skills/browser-research/grill-me`.
+For installed hosts, use the repository's [synchronization workflow](../../README.md#宿主同步):
 
 ```bash
 python3 ~/.agents/skills/scripts/sync.py
@@ -32,8 +32,8 @@ For a project-local copy:
 
 ```bash
 mkdir -p "$REPO_ROOT/.agents/skills/grill-me"
-cp ~/.agents/skills/grill-me/SKILL.md "$REPO_ROOT/.agents/skills/grill-me/SKILL.md"
-cp -R ~/.agents/skills/grill-me/evals "$REPO_ROOT/.agents/skills/grill-me/evals"
+cp ~/.agents/skills/browser-research/grill-me/SKILL.md "$REPO_ROOT/.agents/skills/grill-me/SKILL.md"
+cp -R ~/.agents/skills/browser-research/grill-me/evals "$REPO_ROOT/.agents/skills/grill-me/evals"
 ```
 
 Then explicitly select or mention the `grill-me` skill with the idea or decision to examine.
@@ -83,7 +83,7 @@ Final approval closes the interview. It never authorizes implementation; impleme
 ## Validate
 
 ```bash
-python3 ~/.agents/skills/grill-me/scripts/validate.py
+python3 ~/.agents/skills/browser-research/grill-me/scripts/validate.py
 ```
 
 The validator checks frontmatter invariants, version consistency, identical interview bodies across variants, valid evaluation schemas, unique evaluation IDs, and synchronized evaluation data.

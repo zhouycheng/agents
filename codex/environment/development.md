@@ -26,11 +26,11 @@ bin/workstation inventory show
 
 ## 运行时与移动端
 
-优先读取业务项目的版本约束、锁文件和构建配置，再定位本机工具。Homebrew 包意图由 Brewfile 管理；Rust 工具链按 rustup 和项目的 `rust-toolchain.toml` 核验。安装或升级按 [工作站部署技能](../../skills/workstation-provision/SKILL.md) 执行。
+优先读取业务项目的版本约束、锁文件和构建配置，再定位本机工具。Homebrew 包意图由 Brewfile 管理；Rust 工具链按 rustup 和项目的 `rust-toolchain.toml` 核验。安装或升级按 [工作站部署技能](../../skills/workstation/workstation-provision/SKILL.md) 执行。
 
 Android SDK 默认位置为 `~/Library/Android/sdk`，实际路径以 `ANDROID_HOME`、`~/.androidrc` 和 IDE 设置为准。日常 SDK 包管理使用 `android sdk`；许可证及诊断可使用 `sdkmanager`。SDK 平台、NDK、系统镜像、IDE 插件和 iOS Simulator runtime 均按项目需求单独核验。
 
-首次部署、工具升级或 Wrapper 缓存回收后，按 [Android / Flutter 技能](../../skills/android-flutter-env/SKILL.md) 执行：
+首次部署、工具升级或 Wrapper 缓存回收后，按 [Android / Flutter 技能](../../skills/workstation/android-flutter-env/SKILL.md) 执行：
 
 ```text
 android_env check → prepare → verify

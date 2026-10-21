@@ -19,7 +19,7 @@
 
 ## 文档与提交
 
-在本仓库新增、修改或整理任何文档时，必须先按 [`no-negative-echo`](skills/no-negative-echo/SKILL.md) 的流程确定已接受的目标状态、读者需要的事实及必要边界，再检查正文、标题、文件名、链接和最终交付面。这个要求也适用于 `AGENTS.md`、README、技能说明、参考资料、提交说明及 PR 文案。安全、准确、兼容、审计或明确比较所必需的限制照实保留。
+在本仓库新增、修改或整理任何文档时，必须先按 [`no-negative-echo`](skills/writing/no-negative-echo/SKILL.md) 的流程确定已接受的目标状态、读者需要的事实及必要边界，再检查正文、标题、文件名、链接和最终交付面。这个要求也适用于 `AGENTS.md`、README、技能说明、参考资料、提交说明及 PR 文案。安全、准确、兼容、审计或明确比较所必需的限制照实保留。
 
 提交标题使用 `<type>: <中文说明>`：类型使用英文 Conventional Commit 风格，例如 `feat`、`fix`、`refactor`、`docs`、`test`、`build`、`ci` 或 `chore`；冒号后的说明使用简体中文，准确概括当前改动。示例：`docs: 完善工作站维护指引`、`fix: 修复清单刷新路径`。专有名词、路径和代码标识符可按原样保留。提交正文如有需要也使用简体中文，说明背景、改动和验证，不把会话中被放弃的方案写成结果。
 
@@ -49,6 +49,7 @@
 
 - 文档改动检查 `git diff --check`、修改后的本地链接和最终文件内容。
 - 技能同步逻辑修改运行 `python3 -m unittest discover -s skills/scripts -p 'test_*.py'`。
+- 技能发现与评估逻辑修改运行 `python3 -m unittest discover -s skills/agent-workflows/skill-doctor/scripts -p 'test_*.py'`。
 - 非平凡工作站部署逻辑修改运行 `python3 -m unittest discover -s workstation/scripts -p 'test_*.py'`。
 - 工作站部署或迁移完成后，核对受管链接、对应组件的 `verify` 和 inventory 时效。
 

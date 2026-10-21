@@ -201,7 +201,7 @@ Inside the checkout directory (see Locations):
    the conflict and establish a recoverable update path before continuing.
 2. `corepack pnpm install && corepack pnpm build`.
 3. Review the updated `skill/SKILL.md` against the managed source at
-   `~/.agents/skills/codex-with-chatgpt/SKILL.md`, retaining repository rules
+   `~/.agents/skills/coding/codex-with-chatgpt/SKILL.md`, retaining repository rules
    and device-path discovery. Update that source and use the repository's
    host synchronization workflow if links need refreshing.
 4. `c2c sandbox-allow --json` (so existing installs pick up the sandbox allowlist),

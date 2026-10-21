@@ -5,10 +5,10 @@
 | 任务 | 入口 | 使用前确认 |
 | --- | --- | --- |
 | PDF 文本提取、页面渲染 | `pdftotext`、`pdftoppm`；本会话 PDF 技能 | 可执行路径、输入格式及页面渲染结果 |
-| PDF、DOCX 等内容理解 | [Docling](../../skills/docling/SKILL.md) | 已有服务或 Python 环境、模型和格式支持 |
+| PDF、DOCX 等内容理解 | [Docling](../../skills/documents/docling/SKILL.md) | 已有服务或 Python 环境、模型和格式支持 |
 | Word、表格和演示文稿编辑 | 本会话对应技能、文档连接器及 `load_workspace_dependencies` | 支持的操作、目标文档权限和保存方式 |
-| PPTX、POTX | [PPTX](../../skills/pptx/SKILL.md) | 生成、渲染、校验脚本及其运行时 |
-| 可编辑图表 | [drawio](../../skills/drawio-skill/SKILL.md) | 编辑器或 CLI、字体、导出工具 |
+| PPTX、POTX | [PPTX](../../skills/documents/pptx/SKILL.md) | 生成、渲染、校验脚本及其运行时 |
+| 可编辑图表 | [drawio](../../skills/documents/drawio-skill/SKILL.md) | 编辑器或 CLI、字体、导出工具 |
 | 视频和剪映工程 | [剪映工作流](../../skills/jianying-video-workflow/SKILL.md) | 素材、剪映版本、草稿接口和导出能力 |
 | 独立 LaTeX 文档 | Codex 内置源编辑器和编译器 | 保存 `.tex`，打开预览并调用编译诊断 |
 

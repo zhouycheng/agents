@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # 工作成果归档
 
-以日期目录中的归档成果或用户明确提供的完成事项为依据，写入配置指定的滴答清单。两边均从 `~/.agents/skills/work-delivery-log/` 读取最新源文件。任务入口见 [统一提示词](task-prompt.md)，安装与验收见 [README](README.md)。
+以日期目录中的归档成果或用户明确提供的完成事项为依据，写入配置指定的滴答清单。两边均从 `~/.agents/skills/agent-workflows/work-delivery-log/` 读取最新源文件。任务入口见 [统一提示词](task-prompt.md)，安装与验收见 [README](README.md)。
 
 ## 开始
 
@@ -20,10 +20,10 @@ disable-model-invocation: true
 所有命令使用当前宿主可运行的 Python 3.9+，例如：
 
 ```sh
-python3 /Users/User/.agents/skills/work-delivery-log/scripts/delivery.py preflight --host codex
-python3 /Users/User/.agents/skills/work-delivery-log/scripts/delivery.py inspect --token TOKEN --id ID
-python3 /Users/User/.agents/skills/work-delivery-log/scripts/delivery.py batch --token TOKEN
-python3 /Users/User/.agents/skills/work-delivery-log/scripts/delivery.py archive --token TOKEN
+python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py preflight --host codex
+python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py inspect --token TOKEN --id ID
+python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py batch --token TOKEN
+python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py archive --token TOKEN
 ```
 
 ## 成果与文案
@@ -71,7 +71,7 @@ python3 /Users/User/.agents/skills/work-delivery-log/scripts/delivery.py archive
 用户明确提供完成事项时，把原文保存在本次状态临时目录，调用：
 
 ```sh
-python3 /Users/User/.agents/skills/work-delivery-log/scripts/delivery.py supplement --token TOKEN --date 2026-10-11 --text-file NOTES.txt
+python3 /Users/User/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py supplement --token TOKEN --date 2026-10-11 --text-file NOTES.txt
 ```
 
 日期缺失时使用本次上海日期并明确说明；一项独立工作一份补充，分析后按相同流程写入。相同日期与相同文本自动去重，原文持久保存在 SQLite，可由另一宿主续办。补充明确对应已有目录成果时，将信息用于该成果的分析，避免再新建同一工作。只接入目录与用户补充，本 Skill 不修改其他自动化或原始工作待办笔记。
@@ -83,7 +83,7 @@ python3 /Users/User/.agents/skills/work-delivery-log/scripts/delivery.py supplem
 用户明确指定月度交付 ZIP 时，调用下列入口，按包内 `YYMMDD` 开头的日期目录导入；日期目录下一层仍各算一项，内层 ZIP 和成果目录保持整体。月份必须与日期一致。成员路径、符号链接、加密、重复路径和处理区目标冲突都会检查，失败保留原始 ZIP。日报可作为工作动作的参考，文件与日报不一致时按实际成果记录，保留未知类型和派发人。
 
 ```sh
-python3 ~/.agents/skills/work-delivery-log/scripts/monthly_import.py --token TOKEN --zip '/完整路径/7 月工作日交付物.zip' --month 7
+python3 ~/.agents/skills/agent-workflows/work-delivery-log/scripts/monthly_import.py --token TOKEN --zip '/完整路径/7 月工作日交付物.zip' --month 7
 ```
 
 随后按共享 `batch → inspect → draft → start → 官方 MCP → verify → archive` 流程连续补录。所有导入成果完成核验并移动后，再用相同参数增加 `--finish`，将原始 ZIP 保留至 `历史归档/年份/N月/原始打包/`，清理本次解压暂存。导入意图和发布目录身份保存在共享账本；中断后沿用相同 ZIP 参数恢复。日常任务仅处理用户明确指定的月度包。

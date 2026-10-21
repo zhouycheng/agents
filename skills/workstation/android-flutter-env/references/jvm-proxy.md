@@ -1,6 +1,6 @@
 # Android / Flutter 下载链与 JVM 代理诊断
 
-以 [受管 Gradle 环境](../../../workstation/macos/manifest/gradle/README.md)、`distributions.json` 和目标进程为依据。工具、模板、IDE 菜单和网络端点变化时重新核验。
+以 [受管 Gradle 环境](../../../../workstation/macos/manifest/gradle/README.md)、`distributions.json` 和目标进程为依据。工具、模板、IDE 菜单和网络端点变化时重新核验。
 
 ## 按下载阶段定位
 

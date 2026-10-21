@@ -24,7 +24,7 @@ Inspect the output before reporting the service as usable.
 
 ## Installation and updates
 
-The npm package is `firecrawl-cli`. On this workstation, first inspect the existing package and [workstation package workflow](../../workstation-provision/SKILL.md). Installation and upgrades follow the user's explicit decision and the Brewfile declaration.
+The npm package is `firecrawl-cli`. On this workstation, first inspect the existing package and [workstation package workflow](../../../workstation/workstation-provision/SKILL.md). Installation and upgrades follow the user's explicit decision and the Brewfile declaration.
 
 ```sh
 npm install -g firecrawl-cli
@@ -32,7 +32,7 @@ npm install -g firecrawl-cli
 
 If an installed command is missing from PATH, inspect the npm global prefix and executable location before reinstalling.
 
-`firecrawl init` and `firecrawl setup` can also install integrations and skills across detected hosts. Inspect their help and intended write scope before use. This repository maintains the self-managed Firecrawl skill in `~/.agents/skills/firecrawl/`; review upstream documentation changes here, then use the repository's [host synchronization workflow](../../README.md#宿主同步).
+`firecrawl init` and `firecrawl setup` can also install integrations and skills across detected hosts. Inspect their help and intended write scope before use. This repository maintains the self-managed Firecrawl skill in `~/.agents/skills/browser-research/firecrawl/`; review upstream documentation changes here, then use the repository's [host synchronization workflow](../../../README.md#宿主同步).
 
 ## Authentication
 

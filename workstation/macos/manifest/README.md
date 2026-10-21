@@ -33,7 +33,7 @@ scripts/declare.sh --remove <包名> --npm
 
 每条声明附简短用途说明。直接安装的长期工具纳入 Brewfile；依赖由包管理器解析；临时试用的工具在对账时决定是否纳管。第三方插件和二进制由上游包管理器供给，本项目资产放入 `assets/`。
 
-`declare.sh` 只编辑声明。安装、升级和卸载需分别获得明确授权，按 [工作站部署技能](../../../skills/workstation-provision/SKILL.md) 执行。
+`declare.sh` 只编辑声明。安装、升级和卸载需分别获得明确授权，按 [工作站部署技能](../../../skills/workstation/workstation-provision/SKILL.md) 执行。
 
 ## Shell 与 GUI 环境
 

@@ -6,7 +6,7 @@ Codex 与 WorkBuddy 共用一个 Skill、统一文案生成程序和 SQLite 账�
 
 需要 Python 3.9+ 和官方滴答清单 MCP 的读写权限。复制 [配置示例](config.example.json) 到 `~/.config/work-delivery-log/config.json`，填写归档根目录、四位日期所属年份、目标清单名称和 ID。`retention_days` 默认 7，包含当天；`history_root` 默认根目录下的“历史归档”，须为同盘真实目录。配置和状态保存在仓库外。
 
-用仓库的 [技能同步流程](../README.md#宿主同步) 安装到 Codex。WorkBuddy 可使用已有 `~/.workbuddy/skills/` 本地技能目录或官方技能导入入口；导入副本的任务也必须从仓库读取最新 [SKILL.md](SKILL.md)。任务提示词使用 [task-prompt.md](task-prompt.md)，工作目录选 `~/.agents`。创建任务时设置暂停，保存后再次检查开关。
+用仓库的 [技能同步流程](../../README.md#宿主同步) 安装到 Codex。WorkBuddy 可使用已有 `~/.workbuddy/skills/` 本地技能目录或官方技能导入入口；导入副本的任务也必须从仓库读取最新 [SKILL.md](SKILL.md)。任务提示词使用 [task-prompt.md](task-prompt.md)，工作目录选 `~/.agents`。创建任务时设置暂停，保存后再次检查开关。
 
 Codex 的官方 MCP 配置入口：
 
@@ -19,11 +19,11 @@ codex mcp add dida365 --url https://mcp.dida365.com
 ## 使用与状态
 
 ```sh
-python3 ~/.agents/skills/work-delivery-log/scripts/delivery.py status
-python3 ~/.agents/skills/work-delivery-log/scripts/delivery.py preflight --host codex
-python3 ~/.agents/skills/work-delivery-log/scripts/delivery.py batch --token TOKEN
-python3 ~/.agents/skills/work-delivery-log/scripts/delivery.py archive --token TOKEN
-python3 ~/.agents/skills/work-delivery-log/scripts/delivery.py release --token TOKEN
+python3 ~/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py status
+python3 ~/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py preflight --host codex
+python3 ~/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py batch --token TOKEN
+python3 ~/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py archive --token TOKEN
+python3 ~/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py release --token TOKEN
 ```
 
 主流程见 [SKILL.md](SKILL.md)。`preflight` 先做本地检查与到期整理；空队列自动释放租约，返回 `idle=true`，有待处理成果时才连接滴答清单。`progress` 返回累计待处理、已核验、已归档和本次已知异常；`next_action` 提供条目的续办操作。完成状态通过 `verify` 校验，明确未完成时最多续办原任务三次，失败留待下次手动运行。首次升级自动把已有 `baseline` 转为 `pending`，保留完成记录、任务 ID 和日期映射；首次安装处理全部已有日期成果。每批最多十条，连续获取下一批直至处理完毕；异常条目可用 `batch --exclude ID` 暂时排除，下次续办。运行事件保存在 SQLite 的 `events` 表。
@@ -52,7 +52,7 @@ python3 ~/.agents/skills/work-delivery-log/scripts/delivery.py release --token T
 ## 验收
 
 ```sh
-python3 -m unittest discover -s skills/work-delivery-log/scripts -p 'test_*.py'
+python3 -m unittest discover -s skills/agent-workflows/work-delivery-log/scripts -p 'test_*.py'
 git diff --check
 ```
 
