@@ -34,6 +34,7 @@ brew "cocoapods"                # Flutter iOS simulator dependencies
 brew "cmake"
 cask "flutter"
 brew "gh"
+brew "gitleaks"                 # 仓库与历史凭据检查
 brew "git-filter-repo"
 npm "@colbymchenry/codegraph"   # 全局 CodeGraph CLI
 npm "firecrawl-cli"             # 全局 Firecrawl CLI

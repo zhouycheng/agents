@@ -18,6 +18,9 @@
 set -uo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
+if [ "${WORKSTATION_PUBLIC_OUTPUT:-}" != "$0" ]; then
+  exec python3 "$REPO_DIR/scripts/privacy.py" --run "$0" "$@"
+fi
 MANIFEST="$REPO_DIR/macos/manifest"
 ASSETS_DIR="$MANIFEST/assets"
 SNIPPET="$MANIFEST/zsh/zshrc.snippet"

@@ -148,7 +148,7 @@ proxy_off() {
 
 proxy_status() {
   if [[ -n "${HTTPS_PROXY:-${https_proxy:-}}" ]]; then
-    print -r -- "终端 HTTPS 代理：${HTTPS_PROXY:-$https_proxy}"
+    print -r -- "终端 HTTPS 代理：已设置"
   else
     print -r -- "终端 HTTPS 代理：未设置"
   fi
@@ -176,11 +176,11 @@ proxy_status() {
   print -r -- "${system_proxy:-  未知（未读到系统代理状态）}"
   local route_info="$(/sbin/route -n get default 2>/dev/null)"
   if [[ -z "$route_info" ]]; then
-    print -r -- "公网路由及 TUN：未知（无法读取路由）"
+    print -r -- "默认路由及 TUN：未知（无法读取路由）"
   elif [[ "$route_info" == *utun* ]]; then
-    print -r -- "公网路由：经过 utun；TUN/VPN 仍可能接管流量"
+    print -r -- "默认路由：经过 utun；TUN/VPN 仍可能接管流量"
   else
-    print -r -- "公网路由：未检测到 utun；TUN 开关仍需在代理应用确认"
+    print -r -- "默认路由：未检测到 utun；TUN 开关仍需在代理应用确认"
   fi
   return 0
 }

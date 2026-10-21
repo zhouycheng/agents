@@ -51,7 +51,7 @@ class ProbeTests(unittest.TestCase):
         self.root = self.home / 'workstation'
         shutil.copytree(ROOT / 'macos/manifest', self.root / 'macos/manifest')
         (self.root / 'scripts').mkdir()
-        for name in ('probe.sh', 'shell_config.py'):
+        for name in ('probe.sh', 'shell_config.py', 'privacy.py'):
             shutil.copy(ROOT / 'scripts' / name, self.root / 'scripts' / name)
         (self.root / 'macos/manifest/Brewfile').write_text('brew "needed"\n')
         shutil.copy(self.root / 'macos/manifest/zsh/zshrc.snippet', self.home / '.zshrc')

@@ -15,6 +15,9 @@
 set -uo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+if [ "${WORKSTATION_PUBLIC_OUTPUT:-}" != "$0" ]; then
+  exec python3 "$REPO_DIR/scripts/privacy.py" --run "$0" "$@"
+fi
 MANIFEST="$REPO_DIR/macos/manifest"
 BREWFILE="$MANIFEST/Brewfile"
 ASSETS_DIR="$MANIFEST/assets"
@@ -399,14 +402,14 @@ print(json.dumps({
     'npm_status': 'ok' if sys.argv[2] == 'true' else 'unknown',
     'shell': {'status': shell_status, 'deployment_exit_code': shell_check,
               'permissions_status': permissions, 'insecure_directories': insecure,
-              'details': lines('shell-check.out'), 'audit_error': lines('audit.err') if permissions == 'unknown' else []},
+              'issues': ['permission_probe_failed'] if permissions == 'unknown' else []},
 }, ensure_ascii=False, separators=(',', ':')))
 PY
   exit $?
 fi
 
 if [ "$SAVE_REPORT" = "true" ]; then
-  mkdir -p "$STATE_DIR" 2>/dev/null && cp "$REPORT" "$STATE_DIR/probe-last.txt" 2>/dev/null
+  mkdir -p "$STATE_DIR" 2>/dev/null && "$PY" "$REPO_DIR/scripts/privacy.py" < "$REPORT" > "$STATE_DIR/probe-last.txt"
   printf '\n报告副本保存到: %s\n' "$STATE_DIR/probe-last.txt"
 fi
 
