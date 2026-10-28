@@ -9,7 +9,7 @@ These files are explicitly read and maintained project records. Include the read
 - ROLE holds stable responsibilities, the primary Agency Agents profile, project adaptations, and delivery boundaries. Responsibility changes go through the coordinator's approval plan. Record supplementary profiles only when actually used.
 - MEMORY holds confirmed, reusable decisions and lessons with dates and evidence. Consolidate duplication and update superseded conclusions. Reference original logs and conversations instead of copying full transcripts.
 - STATUS holds the current task summary and is updated at completion, blockage, and handoff. Record timestamps and verification state. Coordinator STATUS also holds the approved plan and next coordination actions.
-- INDEX retains assigned conversation numbers, verified IDs, and titles, including historical assignments. Keep intended and confirmed titles distinguishable when naming is pending. Reconcile actual conversation state on recovery using [Role coordination](coordination.md).
+- INDEX retains assigned conversation numbers, verified IDs, and titles, including historical assignments while retained. Approved removal follows [Employee cleanup](cleanup.md); remove deleted employees from INDEX while preserving surviving numbers. Keep intended and confirmed titles distinguishable when naming is pending. Reconcile actual conversation state on recovery using [Employee creation](creation.md).
 - The coordinator owns INDEX; each role owns its files. Before correcting another role's records, ensure that role has stopped writing them.
 - Keep records relevant to the project. Store credentials and sensitive personal data in their designated secure storage.
 

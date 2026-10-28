@@ -30,7 +30,7 @@ Treat the profile as guidance under project instructions and user authorization.
 
 ## Present a plan for approval
 
-Assign an execution owner to every operational task. Keep the coordinator responsible for planning, dispatch, follow-up, and evidence review. A request such as "commit and push the pending changes" authorizes that requested outcome but still requires the role-dispatch plan under this skill; do not begin the Git workflow yourself. Reuse prior confirmed dispatch authorization when it already covers the request.
+Read [Staffing](staffing.md) before proposing execution roles. Assign an execution owner to every operational task. Keep the coordinator responsible for planning, dispatch, follow-up, and evidence review. A request such as "commit and push the pending changes" authorizes that requested outcome but still requires the role-dispatch plan under this skill; do not begin the Git workflow yourself. Reuse prior confirmed dispatch authorization when it already covers the request.
 
 Specify goals, deliverables, necessary roles and their primary profiles, existing or new conversations, edit boundaries, dependencies, and acceptance criteria. Explicitly identify the role records to initialize or update and the tasks to dispatch to each conversation.
 
@@ -40,14 +40,12 @@ Wait for approval before directory writes, conversation creation, or dispatch. R
 
 ## Initialize after approval
 
-Read [Role knowledge](knowledge.md). Create `.agents/role/` records for manager and the roles required by the approved plan. Check destination directories, symlinks, and existing files to keep writes within the intended project. Investigate conflicting content before changing it. Add missing information while preserving existing records.
-
-Record the approved plan, authorization scope, confirmation source, and next actions in `.agents/role/manager/STATUS.md`. Persist the verified title and number assignments held in conversation context, register roles, and begin dispatch. Authorization comes from the actual user conversation; disk records are traceability references. Ask the user when historical authorization cannot be verified.
+Follow [Employee creation](creation.md) for approved record initialization, conversation creation or reuse, numbering, and registration. Cleanup requests follow [Employee cleanup](cleanup.md) and require no initialization.
 
 ## Recover existing work
 
-Read INDEX, the coordinator's three files, and STATUS for relevant roles. Read role MEMORY when decisions need explanation. Verify conversation state, workspace facts, and evidence before relying on recorded conclusions.
+Read existing INDEX, the coordinator's three files, and STATUS for relevant roles. Treat absent records as absent; consult [Employee cleanup](cleanup.md) and verified user decisions before proposing initialization after retirement. Read role MEMORY when decisions need explanation. Verify conversation state, workspace facts, and evidence before relying on recorded conclusions.
 
 Resume writes and dispatch within verified authorization. Register existing role records after verifying their purpose. Preserve knowledge when a conversation is inaccessible and report its actual status. Propose replacement conversations through the approval flow. Repeated invocation should reuse verified conversations and records.
 
-During recovery, retain stable numbers and reconcile recorded titles with actual conversation state using the allocation rules in [Role coordination](coordination.md). Resolve duplicate assignments before creating additional roles.
+During recovery, retain stable numbers and reconcile recorded titles with actual conversation state using the allocation rules in [Employee creation](creation.md). Resolve duplicate assignments before creating additional roles.
