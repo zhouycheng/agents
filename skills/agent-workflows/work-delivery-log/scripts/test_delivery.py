@@ -45,6 +45,11 @@ class DeliveryTests(unittest.TestCase):
         self.ledger.mutate(token, "finish", row["id"], remote)
         return remote
 
+    def sync_locations(self, token):
+        for row in self.ledger.db.execute("SELECT * FROM entries WHERE status='updating'").fetchall():
+            remote = dict(json.loads(row["payload"]), id=row["task_id"], status=2)
+            self.ledger.mutate(token, "verify", row["id"], remote)
+
     def test_preflight_empty_replay_skips_content_and_releases(self):
         self.file("1010", "recent.txt")
         first = self.begin()
@@ -69,9 +74,12 @@ class DeliveryTests(unittest.TestCase):
         self.sync(first["token"], first["entries"][0])
         self.ledger.mutate(first["token"], "release")
         result = self.ledger.preflight("codex", date(2026, 10, 11))
-        self.assertTrue(result["idle"])
+        self.assertFalse(result["idle"])
         self.assertEqual(result["moved"], 1)
-        self.assertEqual(result["progress"]["archived"], 1)
+        self.assertEqual(result["entries"][0]["next_action"]["after_read"], "update_then_verify")
+        self.sync_locations(result["token"])
+        self.assertEqual(self.ledger.status()["progress"]["archived"], 1)
+        self.ledger.mutate(result["token"], "release")
         self.file("0230", "invalid.txt")
         result = self.ledger.preflight("workbuddy", date(2026, 10, 11))
         self.assertFalse(result["idle"])
@@ -278,12 +286,14 @@ class DeliveryTests(unittest.TestCase):
         result = self.begin()
         token, row = result["token"], result["entries"][0]
         payload = self.ledger.mutate(token, "draft", row["id"])
-        self.assertEqual(payload["title"], "2026-10-11 · 发明专利/撰写 · 撰写 发明专利申请书")
+        self.assertEqual(payload["title"], "撰写 发明专利申请书")
         self.assertEqual(payload["startDate"], "2026-10-11T00:00:00.000+0800")
         self.assertTrue(payload["isAllDay"])
-        for text in ("归档日期：2026-10-11", "成果类别：发明专利", "工作动作：撰写",
-                     "任务派发人：派发人未知", "系统或项目：项目待确认", "work-delivery:" + row["id"]):
+        for text in ("工作日期：2026-10-11", "成果类型：发明专利", "交付文件：撰写 发明专利申请书.txt",
+                     "归档位置：1011/", "work-delivery:" + row["id"]):
             self.assertIn(text, payload["content"])
+        for text in ("项目待确认", "派发人未知", "工作内容", "记录更新时间"):
+            self.assertNotIn(text, payload["content"])
         analysis = default_analysis(row)
         analysis["name"] = "完整名称" * 100
         payload = self.ledger.mutate(token, "draft", row["id"], analysis)
@@ -336,6 +346,7 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(old_row["storage_path"], str(cold / "old.txt"))
         with self.assertRaisesRegex(ValueError, "活动成果"):
             self.ledger.mutate(first["token"], "inspect", old_row["id"])
+        self.sync_locations(first["token"])
         self.ledger.mutate(first["token"], "release")
         with patch("delivery.fingerprint", wraps=fingerprint) as reads, patch("delivery.inspect_source") as ai_reads:
             result = self.begin("workbuddy")
@@ -396,6 +407,7 @@ class DeliveryTests(unittest.TestCase):
         for row in self.ledger.status()["entries"]:
             self.sync(token, row, row["id"])
         self.ledger.archive(token, date(2026, 10, 11))
+        self.sync_locations(token)
         import_month(self.ledger, token, source, 7)
         finished = import_month(self.ledger, token, source, 7, True)
         self.assertTrue(Path(finished["target"]).exists())
@@ -434,6 +446,7 @@ class DeliveryTests(unittest.TestCase):
         row = self.ledger.status()["entries"][0]
         self.sync(token, row)
         self.ledger.archive(token, date(2026, 10, 11))
+        self.sync_locations(token)
         with patch.object(Path, "rename", interrupted), self.assertRaises(OSError):
             import_month(self.ledger, token, source, 7, True)
         result = import_month(self.ledger, token, source, 7, True)
@@ -483,7 +496,9 @@ class DeliveryTests(unittest.TestCase):
             resumed = self.begin("workbuddy")
         self.assertEqual(resumed["unresolved_moves"], [])
         self.assertEqual(resumed["archived_directories"], 1)
-        self.assertEqual(resumed["entries"], [])
+        self.assertEqual(len(resumed["entries"]), 1)
+        self.assertEqual(resumed["entries"][0]["status"], "updating")
+        self.assertIn("归档位置：历史归档/2026/10月/1001/", json.loads(resumed["entries"][0]["payload"])["content"])
 
     def test_move_failure_before_rename_and_ambiguous_paths(self):
         self.file("1001", "old.txt")
@@ -506,6 +521,7 @@ class DeliveryTests(unittest.TestCase):
         row = first["entries"][0]
         self.sync(first["token"], row, "original-task")
         self.ledger.archive(first["token"], date(2026, 10, 11))
+        self.sync_locations(first["token"])
         self.ledger.mutate(first["token"], "release")
         old_cold = self.root / "历史归档/2026/10月/1001/old.txt"
         self.file("1001", "old.txt", "revised")
@@ -553,9 +569,54 @@ class DeliveryTests(unittest.TestCase):
                 analysis["category"] = " 发明专利 "
                 payload = self.ledger.mutate(result["token"], "draft", row["id"], analysis)
                 category = expected[Path(row["source"]).name]
-                self.assertIn("成果类别：" + category, payload["content"])
-                self.assertIn(" · " + category + "/", payload["title"])
+                self.assertIn("成果类型：" + category, payload["content"])
+                self.assertNotIn(" · ", payload["title"])
             self.ledger.mutate(result["token"], "release")
+
+    def test_refresh_archived_record_keeps_identity_and_local_evidence(self):
+        self.file("1001", "成果.txt")
+        first = self.begin()
+        token, row = first["token"], first["entries"][0]
+        self.sync(token, row, "original-task")
+        self.ledger.archive(token, date(2026, 10, 11))
+        self.sync_locations(token)
+        analysis = dict(default_analysis(row), name="完整成果", action="补充", category="技术交底书",
+                        evidence="日报 10月1日：补充 完整成果")
+        payload = self.ledger.mutate(token, "refresh", row["id"], analysis)
+        self.assertEqual(payload["title"], "补充 完整成果")
+        self.assertIn("历史归档/2026/10月/1001/", payload["content"])
+        self.assertNotIn(analysis["evidence"], payload["content"])
+        started = self.ledger.mutate(token, "start", row["id"])
+        self.assertEqual((started["operation"], started["task_id"]), ("update", "original-task"))
+        remote = dict(payload, id="original-task", status=2, completedTime="2026-10-01T12:00:00+0800")
+        self.assertEqual(self.ledger.mutate(token, "verify", row["id"], remote)["action"], "done")
+        self.assertEqual(json.loads(self.ledger.entry(row["id"])["analysis"])["evidence"], analysis["evidence"])
+        self.assertIsNotNone(self.ledger.db.execute("SELECT detail FROM events WHERE event='previous_payload'").fetchone())
+        self.ledger.mutate(token, "release")
+        with self.assertRaisesRegex(ValueError, "租约"):
+            self.ledger.mutate(token, "refresh", row["id"], analysis)
+
+    def test_package_category_can_use_explicit_diary_evidence(self):
+        self.file("1011", "成果/说明书.txt")
+        first = self.begin()
+        row = first["entries"][0]
+        analysis = dict(default_analysis(row), category="发明专利", evidence="同日同成果日报：发明专利 成果")
+        payload = self.ledger.mutate(first["token"], "draft", row["id"], analysis)
+        self.assertIn("成果类型：发明专利", payload["content"])
+
+    def test_refresh_pending_or_unknown_remote_is_rejected(self):
+        self.file("1011", "成果.txt")
+        first = self.begin()
+        with self.assertRaisesRegex(ValueError, "已核验"):
+            self.ledger.mutate(first["token"], "refresh", first["entries"][0]["id"], default_analysis(first["entries"][0]))
+
+    def test_mov_category_and_unknown_action_use_known_file_type(self):
+        self.file("1011", "宣传视频.mov")
+        first = self.begin()
+        row = first["entries"][0]
+        payload = self.ledger.mutate(first["token"], "draft", row["id"])
+        self.assertEqual(payload["title"], "归档 宣传视频")
+        self.assertIn("成果类型：视频", payload["content"])
 
 
 if __name__ == "__main__":

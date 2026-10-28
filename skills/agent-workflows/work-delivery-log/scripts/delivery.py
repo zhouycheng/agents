@@ -93,7 +93,7 @@ def default_analysis(row):
             category = value
             break
     if category == UNKNOWN:
-        category = {".pptx": "演示文稿", ".mp4": "视频", ".psb": "设计文件",
+        category = {".pptx": "演示文稿", ".mp4": "视频", ".mov": "视频", ".psb": "设计文件",
                     ".stp": "三维模型", ".step": "三维模型"}.get(Path(row["source"]).suffix.lower(), UNKNOWN)
     action = "动作待确认"
     for term, value in (("修改补图", "修改/补图"), ("修改", "修改"),
@@ -149,6 +149,8 @@ class Ledger:
             columns = {row[1] for row in self.db.execute("PRAGMA table_info(entries)")}
             if "storage_path" not in columns:
                 self.db.execute("ALTER TABLE entries ADD COLUMN storage_path TEXT")
+            if "analysis" not in columns:
+                self.db.execute("ALTER TABLE entries ADD COLUMN analysis TEXT")
             self.db.execute("UPDATE entries SET storage_path=source WHERE storage_path IS NULL AND kind!='supplement'")
             self.db.execute("CREATE TABLE IF NOT EXISTS folders (source TEXT PRIMARY KEY, signature TEXT NOT NULL)")
             self.db.execute("""CREATE TABLE IF NOT EXISTS moves (
@@ -310,6 +312,28 @@ class Ledger:
                         after_read="update_then_verify" if status == "updating" else "verify")
         return None
 
+    def render_payload(self, row, analysis):
+        name = " ".join(analysis["name"].split())
+        action = " ".join(analysis["action"].split())
+        action = "归档" if action == "动作待确认" else action.replace("/", "并")
+        name = re.sub(r"^(?:修改补图|修改|撰写|编写|补充|补图|改图|制作)[ _：:]+", "", name)
+        title = action + " " + name
+        if row["kind"] == "supplement":
+            filename, location = "手动补充记录", "共享账本"
+        else:
+            path = Path(row.get("storage_path") or row["source"])
+            filename = path.name
+            location = path.parent.relative_to(self.root).as_posix() + "/"
+        details = ["工作日期：" + row["work_date"], "成果类型：" + analysis["category"], "",
+                   "交付文件：" + filename, "", "归档位置：" + location]
+        if len(title) > 180:
+            details += ["", "完整名称：" + name]
+        details += ["", "work-delivery:" + row["id"]]
+        start = datetime.fromisoformat(row["work_date"]).replace(tzinfo=ZoneInfo(self.config["time_zone"]))
+        return dict(projectId=self.config["project_id"], title=title[:180], content="\n".join(details),
+                    kind="TEXT", startDate=start.strftime("%Y-%m-%dT%H:%M:%S.000%z"),
+                    isAllDay=True, timeZone=self.config["time_zone"])
+
     def status(self, exclude=()):
         rows = [dict(row) for row in self.db.execute("SELECT * FROM entries ORDER BY work_date,source")]
         pending = [row for row in rows if row["status"] not in ("baseline", "done")]
@@ -361,6 +385,13 @@ class Ledger:
                 for item in manifest["entries"]:
                     self.db.execute("UPDATE entries SET storage_path=? WHERE id=? AND storage_path=?",
                                     (str(target / item["name"]), item["id"], str(source / item["name"])))
+                    updated = self.entry(item["id"])
+                    if updated["analysis"] and updated["status"] == "done":
+                        payload = self.render_payload(updated, json.loads(updated["analysis"]))
+                        if payload != json.loads(updated["payload"]):
+                            self.db.execute("UPDATE entries SET payload=?,status='updating' WHERE id=?",
+                                            (json.dumps(payload, ensure_ascii=False), item["id"]))
+                            self.event("location_update", item["id"])
                 self.db.execute("DELETE FROM folders WHERE source=?", (str(source),))
                 self.db.execute("UPDATE moves SET status='done' WHERE id=?", (row["id"],))
                 self.event("archived", detail=row["id"])
@@ -503,13 +534,19 @@ class Ledger:
                 if row["status"] != "baseline":
                     raise ValueError("仅基线条目需要显式补录")
                 self.db.execute("UPDATE entries SET status='pending' WHERE id=?", (entry_id,))
-            elif operation == "draft":
-                if row["status"] != "pending":
+            elif operation in ("draft", "refresh"):
+                if operation == "refresh" and (row["status"] != "done" or not row["task_id"]):
+                    raise ValueError("refresh 须指定已核验且有远端 ID 的成果")
+                if operation == "draft" and row["status"] != "pending":
                     raise ValueError("仅 pending 条目可以生成文案")
                 analysis = default_analysis(row) if data is None else data
-                if not isinstance(analysis, dict) or set(analysis) != set(FIELDS) or any(not isinstance(analysis[k], str) or not analysis[k].strip()
-                                                       or len(analysis[k]) > 4000 for k in FIELDS):
+                if (not isinstance(analysis, dict) or not set(FIELDS) <= set(analysis)
+                        or set(analysis) - set(FIELDS) - {"evidence"}
+                        or any(not isinstance(analysis[k], str) or not analysis[k].strip()
+                               or len(analysis[k]) > 4000 for k in FIELDS)):
                     raise ValueError("分析须包含六个非空文本字段：" + ",".join(FIELDS))
+                if "evidence" in analysis and (not isinstance(analysis["evidence"], str) or len(analysis["evidence"]) > 16000):
+                    raise ValueError("evidence 须为不超过 16000 字符的来源依据")
                 analysis = dict(analysis)
                 analysis["category"] = " ".join(analysis["category"].split())
                 source_name = Path(row["source"]).name
@@ -518,31 +555,23 @@ class Ledger:
                 elif (row["kind"] != "supplement" and analysis["category"] in ("发明专利", "实用新型专利")
                       and (row["kind"] == "directory" or Path(source_name).suffix.lower() == ".zip")):
                     term = "发明" if analysis["category"] == "发明专利" else "实用新型"
-                    if term not in source_name and analysis["category"] not in inspect_source(row):
+                    if term not in source_name and analysis["category"] not in inspect_source(row) and not analysis.get("evidence", "").strip():
                         analysis["category"] = "专利（类别待确认）"
-                name = " ".join(analysis["name"].split())
-                category = " ".join(analysis["category"].split())
-                action = " ".join(analysis["action"].split())
-                title = f'{row["work_date"]} · {category}/{action} · {name}'
-                marker = "work-delivery:" + entry_id
-                details = ["完整名称：" + analysis["name"], "归档日期：" + row["work_date"],
-                           "成果类别：" + analysis["category"], "工作动作：" + analysis["action"],
-                           "系统或项目：" + analysis["project"], "任务派发人：" + analysis["sender"],
-                           "来源：" + row["source"], "说明：" + analysis["summary"],
-                           "记录更新时间：" + datetime.now(ZoneInfo(self.config["time_zone"])).isoformat(timespec="seconds"), marker]
-                start = datetime.fromisoformat(row["work_date"]).replace(tzinfo=ZoneInfo(self.config["time_zone"]))
-                payload = dict(projectId=self.config["project_id"], title=title[:180], content="\n".join(details),
-                               kind="TEXT", startDate=start.strftime("%Y-%m-%dT%H:%M:%S.000%z"),
-                               isAllDay=True, timeZone=self.config["time_zone"])
-                self.db.execute("UPDATE entries SET payload=?,synced_fingerprint=? WHERE id=?",
-                                (json.dumps(payload, ensure_ascii=False), row["fingerprint"], entry_id))
+                if operation == "refresh":
+                    self.event("previous_payload", entry_id, row["payload"])
+                    path = Path(row["storage_path"] or row["source"])
+                    row["fingerprint"] = digest(row["source"].encode()) if row["kind"] == "supplement" else fingerprint(path)
+                payload = self.render_payload(row, analysis)
+                self.db.execute("UPDATE entries SET payload=?,analysis=?,fingerprint=?,synced_fingerprint=?,status='pending' WHERE id=?",
+                                (json.dumps(payload, ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
+                                 row["fingerprint"], row["fingerprint"], entry_id))
                 result = payload
             elif operation == "start":
                 if row["status"] != "pending" or not row["payload"]:
                     raise ValueError("须先生成 pending 条目的文案；creating 条目必须对账")
                 if row["synced_fingerprint"] != row["fingerprint"]:
                     raise ValueError("成果变化，请重新生成文案")
-                if row["kind"] != "supplement" and fingerprint(Path(row["source"])) != row["synced_fingerprint"]:
+                if row["kind"] != "supplement" and fingerprint(Path(row["storage_path"] or row["source"])) != row["synced_fingerprint"]:
                     raise ValueError("成果变化，请重新 inspect 并生成文案")
                 status = "updating" if row["task_id"] else "creating"
                 self.db.execute("UPDATE entries SET status=? WHERE id=?", (status, entry_id))
@@ -635,12 +664,12 @@ def main():
     for command in ("begin", "preflight"):
         begin = sub.add_parser(command)
         begin.add_argument("--host", choices=("codex", "workbuddy"), required=True)
-    for command in ("inspect", "draft", "start", "created", "finish", "verify", "queue", "renew", "release", "supplement", "batch", "backfill", "archive"):
+    for command in ("inspect", "draft", "refresh", "start", "created", "finish", "verify", "queue", "renew", "release", "supplement", "batch", "backfill", "archive"):
         child = sub.add_parser(command)
         child.add_argument("--token", required=True)
-        if command in ("inspect", "draft", "start", "created", "finish", "verify", "queue"):
+        if command in ("inspect", "draft", "refresh", "start", "created", "finish", "verify", "queue"):
             child.add_argument("--id", required=True)
-        if command in ("draft", "created", "finish", "verify"):
+        if command in ("draft", "refresh", "created", "finish", "verify"):
             child.add_argument("--json", type=Path, required=command != "draft")
         if command == "supplement":
             child.add_argument("--date", required=True)
