@@ -1,6 +1,6 @@
 # Agent 技能
 
-自管技能统一在 `~/.agents/skills/` 按职责分类维护。当前有 **157 个可同步技能包**；技能包内的脚本、参考资料、资源和宿主变体随包维护。
+自管技能统一在 `~/.agents/skills/` 按职责分类维护。当前有 **63 个可同步技能包**；技能包内的脚本、参考资料、资源和宿主变体随包维护。
 
 [技能分类](#技能分类) · [宿主同步](#宿主同步) · [问题反馈](https://github.com/zhouycheng/agents/issues)
 
@@ -16,7 +16,6 @@
 | [browser-research/](browser-research/) | 6 | 浏览器与研究 |
 | [agent-workflows/](agent-workflows/) | 5 | Agent 工作流 |
 | [workstation/](workstation/) | 5 | 工作站 |
-| [blender/](blender/) | 94 | Blender 建模与制作 |
 
 ### Dart 与 Flutter
 
@@ -123,10 +122,6 @@
 | [workstation-lookup](workstation/workstation-lookup/SKILL.md) | 从任何项目快速读取本机环境清单、判断时效并定向核验；配置维护由统一工作站技能负责 |
 | [workstation-provision](workstation/workstation-provision/SKILL.md) | 按明确的配置或安装决定部署工作站组件 |
 
-### Blender 建模与制作
-
-94 个技能覆盖建模、人物、风格、材质、动画、渲染和导出，入口与来源见 [Blender 说明](blender/README.md)。
-
 ## 安装
 
 本目录是统一 Agent 仓库的技能模块；Git 根目录为 `~/.agents`，工作站配置和 Codex 全局规则分别位于同级 `workstation/`、`codex/`。
@@ -164,4 +159,4 @@ python3 -m unittest discover -s skills/agent-workflows/skill-doctor/scripts -p '
 
 ## 许可
 
-按各技能目录中的 `LICENSE`、`LICENSE.txt` 或注明的上游许可核对；Blender 包的来源和固定提交见其目录说明。
+按各技能目录中的 `LICENSE`、`LICENSE.txt` 或注明的上游许可核对。
