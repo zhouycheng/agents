@@ -26,7 +26,7 @@ python3 ~/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py a
 python3 ~/.agents/skills/agent-workflows/work-delivery-log/scripts/delivery.py release --token TOKEN
 ```
 
-主流程见 [SKILL.md](SKILL.md)。`preflight` 先做本地检查与到期整理；空队列自动释放租约，返回 `idle=true`。Agent 另检查本地来源清理审计；有待处理成果、明确的来源待办清理请求或清理续办时才连接滴答清单，清理时没有有效租约才用 `begin` 获取。`progress` 返回累计待处理、已核验、已归档和本次已知异常；`next_action` 提供成果条目的续办操作。完成状态通过 `verify` 校验，明确未完成时最多续办原任务三次，失败留待下次手动运行。首次升级自动把已有 `baseline` 转为 `pending`，保留完成记录、任务 ID 和日期映射；首次安装处理全部已有日期成果。每批最多十条，连续获取下一批直至处理完毕；异常条目可用 `batch --exclude ID` 暂时排除，下次续办。运行事件保存在 SQLite 的 `events` 表。
+主流程见 [SKILL.md](SKILL.md)。`preflight` 先做本地检查与到期整理；未配置来源便签且队列为空时自动释放租约，返回 `idle=true`。共享配置 `source_notes` 中每项提供 `project_id` 与 `task_id`；配置后预检返回 `needs_source_scan=true` 并保留租约，Agent 每次连接官方 MCP 扫描便签，核验归档后移除已完成源条目，保留未完成内容，再释放租约。Agent 另检查本地来源清理审计；有待处理成果、配置的来源便签扫描、明确的来源待办清理请求或清理续办时连接滴答清单，清理时没有有效租约才用 `begin` 获取。`progress` 返回累计待处理、已核验、已归档和本次已知异常；`next_action` 提供成果条目的续办操作。完成状态通过 `verify` 校验，明确未完成时最多续办原任务三次，失败留待下次手动运行。首次升级自动把已有 `baseline` 转为 `pending`，保留完成记录、任务 ID 和日期映射；首次安装处理全部已有日期成果。每批最多十条，连续获取下一批直至处理完毕；异常条目可用 `batch --exclude ID` 暂时排除，下次续办。运行事件保存在 SQLite 的 `events` 表。
 
 | 状态 | 含义及恢复 |
 | --- | --- |

@@ -292,7 +292,8 @@ class Ledger:
             archived = self.archive(result["token"], today)
             result.update(archived)
             result["warnings"] += archived["errors"]
-            result["needs_remote"] = result["remaining"] > 0
+            result["needs_source_scan"] = bool(result["source_notes"])
+            result["needs_remote"] = result["remaining"] > 0 or result["needs_source_scan"]
             result["idle"] = not (result["needs_remote"] or result["monthly_imports"]
                                   or result["warnings"] or result["unresolved_moves"])
             if result["idle"]:
@@ -353,6 +354,7 @@ class Ledger:
                         exceptions=len(set(exclude) | {k for k, v in failed.items() if v >= 4})
                                    + sum(m["status"] == "prepared" for m in moves))
         return dict(project=dict(id=self.config["project_id"], name=self.config["project_name"]),
+                    source_notes=self.config.get("source_notes", []),
                     baseline_at=self.get_meta("baseline_at"), counts=dict(Counter(row["status"] for row in rows)),
                     retention_days=self.retention_days, history_root=str(self.history),
                     progress=progress, remaining=len(pending), entries=[row for row in pending if row["id"] not in exclude][:BATCH_SIZE],

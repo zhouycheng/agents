@@ -98,6 +98,16 @@ class DeliveryTests(unittest.TestCase):
         other_work = self.ledger.mutate(token, "supplement", data=dict(data, text="旅游系统部署已完成"))
         self.assertEqual(len({original["id"], other_day["id"], other_work["id"]}), 3)
 
+    def test_preflight_empty_files_keeps_lease_for_source_note_scan(self):
+        self.ledger.config['source_notes'] = [dict(project_id='work', task_id='note')]
+        result = self.ledger.preflight('codex', date(2026, 10, 11))
+        self.assertTrue(result['needs_source_scan'])
+        self.assertTrue(result['needs_remote'])
+        self.assertFalse(result['idle'])
+        self.assertEqual(result['remaining'], 0)
+        self.assertEqual(result['source_notes'], self.ledger.config['source_notes'])
+        self.assertIsNotNone(result['token'])
+
     def test_preflight_archives_before_idle_and_reports_warnings(self):
         self.file("1004", "expired.txt")
         first = self.begin()
