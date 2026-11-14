@@ -68,6 +68,36 @@ class DeliveryTests(unittest.TestCase):
         self.assertTrue(changed["needs_remote"])
         self.assertEqual(changed["entries"][0]["task_id"], "task-1")
 
+    def test_scan_preserves_migrated_entry_id(self):
+        path = self.file("1010", "recent.txt")
+        first = self.begin()
+        self.sync(first["token"], first["entries"][0])
+        renamed = self.base / "renamed"
+        self.root.rename(renamed)
+        relocated = renamed / path.relative_to(self.root)
+        self.ledger.root = renamed
+        self.ledger.db.execute("UPDATE entries SET source=?,storage_path=?", (str(relocated), str(relocated)))
+        self.ledger.db.commit()
+        self.ledger.scan_folder(relocated.parent, date(2026, 10, 10))
+        rows = self.ledger.db.execute("SELECT id,task_id,status FROM entries").fetchall()
+        self.assertEqual([tuple(r) for r in rows], [(first["entries"][0]["id"], "task-1", "done")])
+        relocated.write_text("revised")
+        self.ledger.scan_folder(relocated.parent, date(2026, 10, 10))
+        self.assertEqual(self.ledger.entry(first["entries"][0]["id"])["status"], "pending")
+
+    def test_supplement_preserves_migrated_entry_id(self):
+        token = self.begin()["token"]
+        data = dict(date="2026-10-10", text="旅游系统修改已完成")
+        original = self.ledger.mutate(token, "supplement", data=data)
+        self.sync(token, original)
+        self.ledger.root = self.base / "renamed"
+        duplicate = self.ledger.mutate(token, "supplement", data=data)
+        self.assertEqual((duplicate["id"], duplicate["task_id"], duplicate["status"]),
+                         (original["id"], "task-1", "done"))
+        other_day = self.ledger.mutate(token, "supplement", data=dict(data, date="2026-10-11"))
+        other_work = self.ledger.mutate(token, "supplement", data=dict(data, text="旅游系统部署已完成"))
+        self.assertEqual(len({original["id"], other_day["id"], other_work["id"]}), 3)
+
     def test_preflight_archives_before_idle_and_reports_warnings(self):
         self.file("1004", "expired.txt")
         first = self.begin()

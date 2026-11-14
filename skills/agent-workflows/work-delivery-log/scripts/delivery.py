@@ -219,6 +219,10 @@ class Ledger:
         for path in sorted(folder.iterdir()):
             if visible(path) and (path.is_file() or path.is_dir()):
                 entry_id = digest((str(self.root) + "\0" + work_date.isoformat() + "\0" + str(path.relative_to(self.root))).encode())
+                existing = self.db.execute("SELECT id FROM entries WHERE source=? AND work_date=? AND kind!='supplement'",
+                                           (str(path), work_date.isoformat())).fetchone()
+                if existing:
+                    entry_id = existing["id"]
                 snapshots.append((entry_id, work_date.isoformat(), str(path),
                                   "directory" if path.is_dir() else "file", fingerprint(path)))
         if signature != self.signature(folder):
@@ -640,6 +644,10 @@ class Ledger:
                 if not text or len(text) > 16000:
                     raise ValueError("补充内容须为 1 至 16000 字符")
                 entry_id = digest((str(self.root) + "\0supplement\0" + work_date + "\0" + text).encode())
+                existing = self.db.execute("SELECT id FROM entries WHERE kind='supplement' AND work_date=? AND source=?",
+                                           (work_date, text)).fetchone()
+                if existing:
+                    entry_id = existing["id"]
                 self.db.execute("INSERT OR IGNORE INTO entries (id,work_date,source,kind,fingerprint,status) VALUES (?,?,?,'supplement',?,'pending')",
                                 (entry_id, work_date, text, digest(text.encode())))
                 result = self.entry(entry_id)
