@@ -1,6 +1,6 @@
 # Agent 技能
 
-自管技能统一在 `~/.agents/skills/` 按职责分类维护。当前有 **63 个可同步技能包**；技能包内的脚本、参考资料、资源和宿主变体随包维护。
+自管技能统一在 `~/.agents/skills/` 按职责分类维护。当前有 **31 个可同步技能包**；技能包内的脚本、参考资料、资源和宿主变体随包维护。
 
 [技能分类](#技能分类) · [宿主同步](#宿主同步) · [问题反馈](https://github.com/zhouycheng/agents/issues)
 
@@ -8,12 +8,12 @@
 
 | 目录 | 数量 | 用途 |
 | --- | ---: | --- |
-| [dart-flutter/](dart-flutter/) | 24 | Dart 与 Flutter |
-| [coding/](coding/) | 7 | 代码与交付 |
+| [dart-flutter/](dart-flutter/) | 2 | Dart 与 Flutter |
+| [coding/](coding/) | 6 | 代码与交付 |
 | [writing/](writing/) | 2 | 写作与提示词 |
-| [design-media/](design-media/) | 11 | 设计与图像 |
+| [design-media/](design-media/) | 5 | 设计与图像 |
 | [documents/](documents/) | 3 | 文档与图表 |
-| [browser-research/](browser-research/) | 6 | 浏览器与研究 |
+| [browser-research/](browser-research/) | 3 | 浏览器与研究 |
 | [agent-workflows/](agent-workflows/) | 5 | Agent 工作流 |
 | [workstation/](workstation/) | 5 | 工作站 |
 
@@ -21,37 +21,14 @@
 
 | 技能 | 用途 |
 | --- | --- |
-| [dart-add-unit-test](dart-flutter/dart-add-unit-test/SKILL.md) | 用 `package:test` 编写和组织单元测试 |
-| [dart-build-cli-app](dart-flutter/dart-build-cli-app/SKILL.md) | 构建命令行应用，处理入口结构与退出码 |
-| [dart-collect-coverage](dart-flutter/dart-collect-coverage/SKILL.md) | 收集测试覆盖率并生成 LCOV 报告 |
-| [dart-fix-runtime-errors](dart-flutter/dart-fix-runtime-errors/SKILL.md) | 抓取运行时堆栈，定位并修复报错行 |
-| [dart-generate-test-mocks](dart-flutter/dart-generate-test-mocks/SKILL.md) | 用 mockito 生成外部依赖的 mock 对象 |
-| [dart-migrate-to-checks-package](dart-flutter/dart-migrate-to-checks-package/SKILL.md) | 把 `expect` 迁移到 `package:checks` 断言 |
-| [dart-resolve-package-conflicts](dart-flutter/dart-resolve-package-conflicts/SKILL.md) | 解决 `pub get` 的包版本冲突 |
-| [dart-run-static-analysis](dart-flutter/dart-run-static-analysis/SKILL.md) | 运行 `dart analyze` 和 `dart fix` |
 | [dart-setup-ffi-assets](dart-flutter/dart-setup-ffi-assets/SKILL.md) | 用 Native Assets 打包 C/C++ 动态库 |
-| [dart-use-doc-examples](dart-flutter/dart-use-doc-examples/SKILL.md) | 在 Dartdoc 中注入外部代码示例 |
-| [dart-use-ffigen](dart-flutter/dart-use-ffigen/SKILL.md) | 用 ffigen 自动生成 FFI 绑定 |
-| [dart-use-pattern-matching](dart-flutter/dart-use-pattern-matching/SKILL.md) | 使用 switch 表达式和模式匹配 |
-| [dart-use-primary-constructors](dart-flutter/dart-use-primary-constructors/SKILL.md) | 使用 Dart 3 主构造函数语法 |
-| [dart-write-documentation](dart-flutter/dart-write-documentation/SKILL.md) | 撰写 `///` API 文档注释 |
-| [flutter-add-integration-test](dart-flutter/flutter-add-integration-test/SKILL.md) | 配置集成测试，把交互流程固化为用例 |
-| [flutter-add-widget-preview](dart-flutter/flutter-add-widget-preview/SKILL.md) | 给 UI 组件添加交互式预览 |
-| [flutter-add-widget-test](dart-flutter/flutter-add-widget-test/SKILL.md) | 编写 Widget 组件级测试 |
 | [flutter-apply-architecture-best-practices](dart-flutter/flutter-apply-architecture-best-practices/SKILL.md) | 按 UI、逻辑、数据三层组织应用 |
-| [flutter-build-responsive-layout](dart-flutter/flutter-build-responsive-layout/SKILL.md) | 用 LayoutBuilder 等做响应式布局 |
-| [flutter-fix-layout-issues](dart-flutter/flutter-fix-layout-issues/SKILL.md) | 修复溢出、无界约束等布局错误 |
-| [flutter-implement-json-serialization](dart-flutter/flutter-implement-json-serialization/SKILL.md) | 编写 `fromJson`/`toJson` 模型类 |
-| [flutter-setup-declarative-routing](dart-flutter/flutter-setup-declarative-routing/SKILL.md) | 用 go_router 配置声明式路由 |
-| [flutter-setup-localization](dart-flutter/flutter-setup-localization/SKILL.md) | 初始化 `flutter_localizations` 国际化 |
-| [flutter-use-http-package](dart-flutter/flutter-use-http-package/SKILL.md) | 用 http 包请求 REST API |
 
 ### 代码与交付
 
 | 技能 | 用途 |
 | --- | --- |
 | [codex-with-chatgpt](coding/codex-with-chatgpt/SKILL.md) | 用 ChatGPT 辅助规划和评审 Codex 编码任务 |
-| [composition-patterns](coding/composition-patterns/SKILL.md) | React 组合模式规范，处理布尔 props 膨胀、组件库设计 |
 | [github-actions-deploy](coding/github-actions-deploy/SKILL.md) | 添加或提速 GitHub Actions 容器镜像构建、发布与服务器部署流程 |
 | [implement-specs](coding/implement-specs/SKILL.md) | 根据已批准的产品与技术规格实现功能并保持规格同步 |
 | [mcp-builder](coding/mcp-builder/SKILL.md) | 构建 Python 或 TypeScript 的 MCP 服务器 |
@@ -69,17 +46,11 @@
 
 | 技能 | 用途 |
 | --- | --- |
-| [brandkit](design-media/brandkit/SKILL.md) | 生成品牌手册图板、logo 系统与视觉识别方案 |
 | [chatgpt-imagegen](design-media/chatgpt-imagegen/SKILL.md) | 用已授权的图像生成后端制作图片与 GIF/WebP 动图 |
 | [design-taste-frontend](design-media/design-taste-frontend/SKILL.md) | 解读需求推断设计方向，产出反模板化的前端界面 |
 | [frontend-design](design-media/frontend-design/SKILL.md) | 前端视觉设计指引，避免模板化审美 |
-| [gpt-taste](design-media/gpt-taste/SKILL.md) | 高端 UX/UI 与 GSAP 滚动动效工程，强化版式与布局变化 |
-| [image-to-code](design-media/image-to-code/SKILL.md) | 先生成并分析设计图，再按图实现高还原度网页 |
 | [image-to-psb](design-media/image-to-psb/SKILL.md) | 把图片、插画或 PDF 页还原为分层可编辑的 Photoshop PSB |
-| [imagegen-frontend-mobile](design-media/imagegen-frontend-mobile/SKILL.md) | 生成 iOS/Android App 界面概念图与多屏流程 |
-| [imagegen-frontend-web](design-media/imagegen-frontend-web/SKILL.md) | 为落地页每个版块单独生成设计参考图 |
 | [ip-as-logo](design-media/ip-as-logo/SKILL.md) | 提出 IP 吉祥物方向并生成极简候选图 |
-| [minimalist-ui](design-media/minimalist-ui/SKILL.md) | 极简编辑风界面，暖色单色系与扁平 bento 网格 |
 
 ### 文档与图表
 
@@ -94,13 +65,9 @@
 | 技能 | 用途 |
 | --- | --- |
 | [browser-use](browser-research/browser-use/SKILL.md) | 通过 CDP 直接控制浏览器，做自动化、抓取、测试和截图 |
-| [cross-critique](browser-research/cross-critique/SKILL.md) | 让多个独立方案相互评议，深化有争议的技术决策 |
-| [firecrawl](browser-research/firecrawl/SKILL.md) | 通过 Firecrawl CLI 检索网页、提取内容、下载站点 |
-| [grill-me](browser-research/grill-me/SKILL.md) | 对想法、方案或决策做逐题压力测试，输出决策简报 |
 | [playwright-cli](browser-research/playwright-cli/SKILL.md) | 用 Playwright 自动化浏览器操作与页面测试 |
 | [research](browser-research/research/SKILL.md) | 委派多 Agent 调查复杂问题，并返回精炼结论与证据 |
 
-`grill-me` 包内另有 [Claude Code 变体](browser-research/grill-me/claude-code/SKILL.md)，随该包保留。
 
 ### Agent 工作流
 
