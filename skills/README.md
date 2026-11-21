@@ -1,6 +1,6 @@
 # Agent 技能
 
-自管技能统一在 `~/.agents/skills/` 按职责分类维护。当前有 **31 个可同步技能包**；技能包内的脚本、参考资料、资源和宿主变体随包维护。
+自管技能统一在 `~/.agents/skills/` 按职责分类维护。当前有 **36 个可同步技能包**；技能包内的脚本、参考资料、资源和宿主变体随包维护。
 
 [技能分类](#技能分类) · [宿主同步](#宿主同步) · [问题反馈](https://github.com/zhouycheng/agents/issues)
 
@@ -11,7 +11,7 @@
 | [dart-flutter/](dart-flutter/) | 2 | Dart 与 Flutter |
 | [coding/](coding/) | 6 | 代码与交付 |
 | [writing/](writing/) | 2 | 写作与提示词 |
-| [design-media/](design-media/) | 5 | 设计与图像 |
+| [design-media/](design-media/) | 10 | 设计与图像 |
 | [documents/](documents/) | 3 | 文档与图表 |
 | [browser-research/](browser-research/) | 3 | 浏览器与研究 |
 | [agent-workflows/](agent-workflows/) | 5 | Agent 工作流 |
@@ -47,10 +47,15 @@
 | 技能 | 用途 |
 | --- | --- |
 | [chatgpt-imagegen](design-media/chatgpt-imagegen/SKILL.md) | 用已授权的图像生成后端制作图片与 GIF/WebP 动图 |
-| [design-taste-frontend](design-media/design-taste-frontend/SKILL.md) | 解读需求推断设计方向，产出反模板化的前端界面 |
-| [frontend-design](design-media/frontend-design/SKILL.md) | 前端视觉设计指引，避免模板化审美 |
+| [frontend-design](design-media/frontend-design/SKILL.md) | 根据项目简报探索字体、配色与版式，比较页面设计方向 |
 | [image-to-psb](design-media/image-to-psb/SKILL.md) | 把图片、插画或 PDF 页还原为分层可编辑的 Photoshop PSB |
 | [ip-as-logo](design-media/ip-as-logo/SKILL.md) | 提出 IP 吉祥物方向并生成极简候选图 |
+| [arco-design](design-media/arco-design/SKILL.md) | 用 Arco Design 的 React 组件构建表格、表单和管理后台。[上游版本](https://github.com/arco-design/arco-design-skill/tree/47b174eb9c5866db3d1de20bd4a4ce5f2541eb8a/skills/arco-design) |
+| [arco-design-vue](design-media/arco-design-vue/SKILL.md) | 用 Arco Design 的 Vue 3 组件构建数据产品与后台界面。[上游版本](https://github.com/arco-design/arco-design-skill/tree/47b174eb9c5866db3d1de20bd4a4ce5f2541eb8a/skills/arco-design-vue) |
+| [design-taste-frontend](design-media/design-taste-frontend/SKILL.md) | 为官网、作品集和产品展示页确定主视觉、排版及页面节奏（Taste 2.5.1）。[上游版本](https://github.com/Leonxlnx/taste-skill/tree/f6b76575f949707b4e3c37cd86cb44b0b98643e8/skills/taste-skill) |
+| [impeccable](design-media/impeccable/SKILL.md) | 评审和调整已有页面的构图、重复卡片、层级与留白。[上游版本](https://github.com/pbakaus/impeccable/tree/b49177d32788f2dc585c42831d845dacf1ebed2c/.agents/skills/impeccable) |
+| [semi-design-guide](design-media/semi-design-guide/SKILL.md) | 按 Semi Design 组件规范实现和验证 React 产品界面。[上游版本](https://github.com/DouyinFE/semi-design/tree/a7833812f63ad3fb06eee35a15de57437d5113ec/ecosystem/semi-ui-skills) |
+| [ui-ux-pro-max](design-media/ui-ux-pro-max/SKILL.md) | 通过本地目录检索为多页面产品选择配色、字体、交互与设计规范。[上游版本](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/f76d1653d7467fc11fb9d9d79295a421c92ab958/cli) |
 
 ### 文档与图表
 
@@ -67,7 +72,6 @@
 | [browser-use](browser-research/browser-use/SKILL.md) | 通过 CDP 直接控制浏览器，做自动化、抓取、测试和截图 |
 | [playwright-cli](browser-research/playwright-cli/SKILL.md) | 用 Playwright 自动化浏览器操作与页面测试 |
 | [research](browser-research/research/SKILL.md) | 委派多 Agent 调查复杂问题，并返回精炼结论与证据 |
-
 
 ### Agent 工作流
 
