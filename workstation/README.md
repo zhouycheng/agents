@@ -56,6 +56,8 @@ bin/workstation verify
 
 Shell 检查覆盖受管块、补全资产和目录权限。受管块的起止标记之外可保留用户配置；部署遇到归属不明的文件或链接时保留现场并报错。
 
+Node.js 通过 `NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem` 补充本机 CA 信任。Shell 受管块为新终端设置默认值，保留已有的自定义值；GUI 组件通过登录时运行的 LaunchAgent 设置相同环境变量。部署后重新打开终端，并重启 Codex 等已有 GUI 应用，使新进程继承配置。TLS 证书校验保持开启。
+
 ## 工作机制
 
 | 阶段 | 作用 |

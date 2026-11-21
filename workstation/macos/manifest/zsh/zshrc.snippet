@@ -2,6 +2,9 @@
 # 顺序硬约束：fpath 与 zstyle → compinit → fzf-tab → autosuggestions → syntax-highlighting（必须最后）
 ZSH_ENV_BREW_PREFIX="${HOMEBREW_PREFIX:-/opt/homebrew}"
 
+# Node.js needs the local CA bundle in addition to its bundled roots.
+export NODE_EXTRA_CA_CERTS="${NODE_EXTRA_CA_CERTS:-/etc/ssl/cert.pem}"
+
 # Java / Gradle：JDK 21 由 Homebrew 唯一管理；终端 Gradle 与 Android Studio 共用此安装。
 export JAVA_HOME="${JAVA_HOME:-$ZSH_ENV_BREW_PREFIX/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home}"
 if [[ -d "$JAVA_HOME/bin" && ":$PATH:" != *":$JAVA_HOME/bin:"* ]]; then

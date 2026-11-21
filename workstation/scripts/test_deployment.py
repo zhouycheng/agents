@@ -74,6 +74,15 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(data['ProgramArguments'], ['/bin/sh', str(ROOT / 'macos/manifest/launchagents/set-flutter-mirror-env.sh'), 'mirror'])
         self.assertTrue(data['RunAtLoad'])
 
+    def test_node_ca_is_set_at_login(self):
+        content, label = workstation.gui_plist('node')
+        data = plistlib.loads(content)
+        self.assertEqual(label, 'com.local.workstation.node-ca')
+        self.assertEqual(data['ProgramArguments'],
+                         ['/bin/launchctl', 'setenv', 'NODE_EXTRA_CA_CERTS', '/etc/ssl/cert.pem'])
+        self.assertTrue(data['RunAtLoad'])
+        self.assertNotIn('StartCalendarInterval', data)
+
     def test_android_and_gui_restore_into_the_selected_home(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
@@ -84,7 +93,7 @@ class DeploymentTests(unittest.TestCase):
                 workstation.apply('gui')
             self.assertIn(str(home / 'Library/Android/sdk'), (home / '.androidrc').read_text())
             self.assertTrue((home / '.gradle/init.d/10-codex-android-mirrors.init.gradle').is_symlink())
-            for kind in ('flutter', 'inventory'):
+            for kind in ('flutter', 'inventory', 'node'):
                 data, label = workstation.gui_plist(kind)
                 installed = plistlib.loads((home / 'Library/LaunchAgents' / (label + '.plist')).read_bytes())
                 self.assertTrue(installed['StandardOutPath'].startswith(str(home)))
