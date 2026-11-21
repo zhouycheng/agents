@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import io
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr
@@ -16,6 +19,11 @@ def make_skill(root: Path, relative: str) -> Path:
 
 
 class SyncTests(unittest.TestCase):
+    def setUp(self) -> None:
+        environment = mock.patch.dict(os.environ, {"KIMI_CODE_HOME": ""})
+        environment.start()
+        self.addCleanup(environment.stop)
+
     def test_recurses_categories_and_retains_skill_package_boundaries(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -182,6 +190,42 @@ class SyncTests(unittest.TestCase):
                 [home / hidden_name / "skills" for _, hidden_name in sync.AGENT_NAMES],
             )
 
+    def test_discovers_copy_targets_only_at_existing_macos_skill_directories(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            doubao = home / "Doubao/skills"
+            kimi = home / "Library/Application Support/kimi-desktop/daimon-share/daimon/skills"
+            doubao.parent.mkdir()
+            kimi.parent.mkdir(parents=True)
+            (home / "Library/Application Support/doubao_cli/agent_mode/profile/workspace/.user_skills").mkdir(parents=True)
+            self.assertEqual(sync.discover_targets(home, "Darwin"), ([], []))
+
+            doubao.mkdir()
+            kimi.mkdir()
+            targets, warnings = sync.discover_targets(home, "Darwin")
+            self.assertEqual(warnings, [])
+            self.assertEqual(
+                [(target.name, target.skills, target.mode) for target in targets],
+                [("Doubao CLI", doubao, "copy"), ("Kimi Work", kimi, "copy")],
+            )
+            self.assertEqual(sync.discover_targets(home, "Windows"), ([], []))
+
+    def test_uses_custom_kimi_code_root_and_existing_codebuddy_root(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            custom = home / "custom-kimi"
+            custom.mkdir()
+            buddy = home / ".codebuddy"
+            buddy.mkdir()
+            (home / ".kimi-code").mkdir()
+            with mock.patch.dict(os.environ, {"KIMI_CODE_HOME": str(custom)}):
+                targets, warnings = sync.discover_targets(home, "Darwin")
+            self.assertEqual(warnings, [])
+            self.assertEqual(
+                [(target.name, target.skills, target.mode) for target in targets],
+                [("CodeBuddy", buddy / "skills", "link"), ("Kimi Code", custom / "skills", "link")],
+            )
+
     def test_discovers_workbuddy_and_preserves_local_skill_directories(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
@@ -314,6 +358,116 @@ class SyncTests(unittest.TestCase):
             summary = sync.SyncSummary()
             sync.sync_target(root, target, [source], summary)
             self.assertTrue((target.skills / "skill").is_symlink())
+
+
+@unittest.skipUnless(os.name == "posix", "Managed copy targets are available on macOS")
+class CopySyncTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name).resolve()
+        self.repo = root / "repo"
+        self.source = make_skill(self.repo, "design/example")
+        self.target = sync.AgentTarget("Doubao CLI", root / "Doubao", root / "Doubao/skills", mode="copy")
+        self.target.skills.mkdir(parents=True)
+        self.destination = self.target.skills / self.source.name
+        self.state_dir = root / "state"
+
+    def synchronize(self, repo: Path | None = None, source: Path | None = None) -> sync.SyncSummary:
+        summary = sync.SyncSummary()
+        sync.sync_target(repo or self.repo, self.target, [source or self.source], summary, state_dir=self.state_dir)
+        return summary
+
+    def test_copies_resources_and_preserves_permissions_and_relative_links(self) -> None:
+        resource = self.source / "resources"
+        resource.mkdir()
+        executable = resource / "example.sh"
+        executable.write_bytes(b"#!/bin/sh\n")
+        executable.chmod(0o750)
+        (self.source / "alias").symlink_to(Path("resources") / executable.name)
+        (self.source / ".DS_Store").touch()
+
+        self.assertEqual(self.synchronize(), sync.SyncSummary(created=1))
+        self.assertFalse(self.destination.is_symlink())
+        installed = self.destination / "resources" / executable.name
+        self.assertEqual(installed.read_bytes(), executable.read_bytes())
+        self.assertEqual(installed.stat().st_mode & 0o777, 0o750)
+        self.assertEqual((self.destination / "alias").readlink(), Path("resources") / executable.name)
+        self.assertFalse((self.destination / ".DS_Store").exists())
+        self.assertEqual(self.synchronize(), sync.SyncSummary(unchanged=1))
+
+    def test_updates_unmodified_copies_and_preserves_host_edits(self) -> None:
+        self.assertEqual(self.synchronize(), sync.SyncSummary(created=1))
+        source_manifest = self.source / "SKILL.md"
+        installed_manifest = self.destination / "SKILL.md"
+        source_manifest.write_text("Version two")
+        self.assertEqual(self.synchronize(), sync.SyncSummary(updated=1))
+        self.assertEqual(installed_manifest.read_text(), "Version two")
+
+        added = self.destination / "notes.txt"
+        added.write_text("Local notes")
+        source_manifest.write_text("Version three")
+        self.assertEqual(self.synchronize(), sync.SyncSummary(ignored=[self.destination]))
+        self.assertEqual(added.read_text(), "Local notes")
+        self.assertEqual(installed_manifest.read_text(), "Version two")
+
+    def test_preserves_unowned_directory_and_other_repository_copy(self) -> None:
+        self.destination.mkdir()
+        (self.destination / "SKILL.md").write_bytes((self.source / "SKILL.md").read_bytes())
+        self.assertEqual(self.synchronize(), sync.SyncSummary(ignored=[self.destination]))
+        self.assertEqual(sync.read_copy_records(self.target.skills, self.state_dir), {})
+
+        (self.destination / "SKILL.md").unlink()
+        self.destination.rmdir()
+        self.assertEqual(self.synchronize(), sync.SyncSummary(created=1))
+        other_repo = self.repo.with_name("other")
+        other_source = make_skill(other_repo, "design/example")
+        (other_source / "SKILL.md").write_text("Different repository")
+        self.assertEqual(self.synchronize(other_repo, other_source), sync.SyncSummary(ignored=[self.destination]))
+        self.assertEqual((self.destination / "SKILL.md").read_bytes(), (self.source / "SKILL.md").read_bytes())
+
+    def test_failed_update_restores_copy_and_records_and_can_be_retried(self) -> None:
+        self.assertEqual(self.synchronize(), sync.SyncSummary(created=1))
+        manifest = self.destination / "SKILL.md"
+        original, receipts = manifest.read_bytes(), sync.read_copy_records(self.target.skills, self.state_dir)
+        (self.source / "SKILL.md").write_text("Updated source")
+
+        replace = Path.replace
+
+        def fail_publish(path: Path, destination: Path) -> Path:
+            if destination == self.destination:
+                raise OSError("simulated package publish failure")
+            return replace(path, destination)
+
+        faults = (
+            mock.patch.object(Path, "replace", fail_publish),
+            mock.patch.object(sync, "_write_copy_records", side_effect=OSError("simulated record write failure")),
+        )
+        for fault in faults:
+            with fault:
+                summary = self.synchronize()
+            self.assertEqual(summary.updated, 0)
+            self.assertEqual(len(summary.failures), 1)
+            self.assertEqual(manifest.read_bytes(), original)
+            self.assertEqual(sync.read_copy_records(self.target.skills, self.state_dir), receipts)
+            self.assertEqual(list(self.target.skills.iterdir()), [self.destination])
+        self.assertEqual(self.synchronize(), sync.SyncSummary(updated=1))
+
+    def test_failed_first_record_write_removes_new_copy(self) -> None:
+        with mock.patch.object(sync, "_write_copy_records", side_effect=OSError("simulated record write failure")):
+            summary = self.synchronize()
+        self.assertEqual(summary.created, 0)
+        self.assertEqual(len(summary.failures), 1)
+        self.assertEqual(list(self.target.skills.iterdir()), [])
+
+    def test_never_copies_a_link_outside_the_source_package(self) -> None:
+        outside = self.repo / "outside.txt"
+        outside.touch()
+        (self.source / "escape").symlink_to(outside)
+        summary = self.synchronize()
+        self.assertEqual(summary.created, 0)
+        self.assertIn("leaves its package", summary.failures[0][1])
+        self.assertFalse(self.destination.exists())
 
 
 if __name__ == "__main__":

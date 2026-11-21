@@ -20,7 +20,7 @@ bin/workstation inventory status
 
 先读取差异，再按用户明确决定部署对应组件并验证。工作站入口为 `~/.agents/workstation/bin/workstation`，支持 `check`、`inventory refresh|show|status|overview|find|export`、`apply codex|shell|android|gui` 和 `verify`。
 
-技能在 `~/.agents/skills/<分类>/<技能名>/` 维护。需要向已安装宿主同步时，在交互式终端运行 `python3 ~/.agents/skills/scripts/sync.py`，选择目标宿主；脚本递归发现技能包，建立逐项链接，并重定向本仓库已移动技能的链接。宿主真实目录和文件按原内容保留。
+技能在 `~/.agents/skills/<分类>/<技能名>/` 维护。在交互式终端运行 `python3 ~/.agents/skills/scripts/sync.py`，选择需要同步的宿主。脚本递归发现技能包，按宿主建立软链接或管理副本。路径及更新规则见[宿主同步](skills/README.md#宿主同步)。
 
 ## 维护边界
 

@@ -310,24 +310,34 @@ def collect(packages, run, search_path, repo_root, home=None, app_roots=None):
         import sys
         sys.modules[spec.name] = module
         spec.loader.exec_module(module)
-        apps = {item.get('bundle_id') for item in records if item['kind'] == 'application'}
+        apps = {item['bundle_id'] for item in records if item['kind'] == 'application' and item.get('bundle_id')}
         bundle_ids = {'Codex': 'com.openai.codex', 'TRAE CN': 'cn.trae.app',
-                      'Claude': 'com.anthropic.claudefordesktop', 'WorkBuddy': 'com.tencent.workbuddy.mac'}
-        sources_by_name = {p.name: p for p in module.discover_skills(Path(repo_root) / 'skills')}
-        result = []
-        for name, directory in module.AGENT_NAMES:
-            root = home / directory
-            cli = executable({'TRAE CN': 'trae', 'WorkBuddy': 'workbuddy'}.get(name, name.casefold()))
+                      'Claude': 'com.anthropic.claudefordesktop', 'WorkBuddy': 'com.tencent.workbuddy.mac',
+                      'Kimi Work': 'com.moonshot.kimichat'}
+        cli_names = {'TRAE CN': 'trae', 'Doubao CLI': 'doubao', 'Kimi Code': 'kimi'}
+        skills_source = Path(repo_root) / 'skills'
+        sources_by_name = {p.name: p for p in module.discover_skills(skills_source)}
+        copy_repo = str(skills_source.resolve())
+        result, issues = [], []
+        for target in module.agent_targets(home):
+            name, root, skills = target.name, target.root, target.skills
+            cli = executable(cli_names.get(name, name.casefold())) if name != 'Kimi Work' else None
             app_present = bundle_ids.get(name) in apps
             if not root.is_dir() and not cli and not app_present:
                 continue
             host = record('host', name, 'hosts', root, data_root_present=root.is_dir(),
-                          application_present=app_present, cli_present=bool(cli), repository_skill_count=len(sources_by_name))
+                          application_present=app_present, cli_present=bool(cli),
+                          skills_path=str(skills), sync_mode=target.mode, repository_skill_count=len(sources_by_name))
             host['installed'] = app_present or bool(cli)
             result.append(host)
-            skills = root / 'skills'
             if not skills.is_dir():
                 continue
+            copies = {}
+            if target.mode == 'copy':
+                try:
+                    copies = module.read_copy_records(skills, home / module.COPY_STATE)
+                except (OSError, ValueError) as error:
+                    issues.append(f'{name}: {error}')
             for path in sorted(skills.iterdir()):
                 if path.name.startswith('.'):
                     continue
@@ -335,11 +345,14 @@ def collect(packages, run, search_path, repo_root, home=None, app_roots=None):
                 if not broken and not (path / 'SKILL.md').is_file():
                     continue
                 expected = sources_by_name.get(path.name)
-                managed = expected is not None and path.is_symlink() and path.resolve() == expected.resolve()
+                managed = expected is not None and (
+                    path.resolve() == expected.resolve() if path.is_symlink()
+                    else copies.get(path.name, {}).get('repo') == copy_repo
+                )
                 result.append(record('skill', path.name, 'hosts', path, host=name,
                                      managed=managed, repository_skill=expected is not None, broken_link=broken,
                                      target=str(path.resolve()) if path.is_symlink() else None))
-        return result, []
+        return result, issues
 
     observe('hosts', host_records, (Path(repo_root) / 'skills/scripts/sync.py').is_file())
 

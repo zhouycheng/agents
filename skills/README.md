@@ -111,7 +111,25 @@ python3 ~/.agents/skills/scripts/sync.py
 
 默认源目录是脚本所在仓库的 `skills/`；可用 `--repo /完整/技能目录` 指定其他来源。脚本递归扫描分类目录，发现 `SKILL.md` 后将该目录作为完整技能包，停止向包内递归。隐藏目录和源目录软链接会被跳过。重名技能包会在写入前报告全部冲突路径。
 
-脚本发现已安装的 TRAE CN、Codex、Claude、Gemini 和 WorkBuddy 根目录，由用户选择同步目标。宿主按技能名逐项建立软链接，指向源目录中的真实位置。正确链接计入 `Unchanged`；本仓库同名技能的位置发生变化时，原子重定向并计入 `Updated`。真实目录、文件和其他来源的链接保留，列入 `Ignored`。
+菜单显示本机可用的目标目录和同步方式。用空格选择宿主，再按回车同步。
+
+| 宿主 | 用户级 Skill 路径 | 方式 |
+| --- | --- | --- |
+| TRAE CN | `~/.trae-cn/skills/` | 软链接 |
+| Codex | `~/.codex/skills/` | 软链接 |
+| Claude Code | `~/.claude/skills/` | 软链接 |
+| Gemini CLI | `~/.gemini/skills/` | 软链接 |
+| WorkBuddy | `~/.workbuddy/skills/` | 软链接 |
+| CodeBuddy | `~/.codebuddy/skills/` | 软链接 |
+| Kimi Code | `$KIMI_CODE_HOME/skills/`，默认 `~/.kimi-code/skills/` | 软链接 |
+| Doubao CLI（macOS） | `~/Doubao/skills/` | 副本 |
+| Kimi Work（macOS） | `~/Library/Application Support/kimi-desktop/daimon-share/daimon/skills/` | 副本 |
+
+软链接目标在宿主根目录存在时可选。同名源包移动后，脚本会重定向指向本仓库的旧链接。
+
+副本目标在 Skill 目录已存在时可选。脚本在 `~/.local/state/agent-skill-sync/` 记录每份副本的来源和安装时的内容摘要。下次同步会更新内容仍与安装记录一致的副本。复制保留技能文件和执行权限，跳过 `.DS_Store`、`__pycache__` 和 Git 元数据。Doubao CLI 的账号工作区和 Kimi Work 的插件目录由各自客户端管理。
+
+同名的非受管内容、用户修改过的副本及其他来源的链接保留，列入 `Ignored`。技能退役时按需清理对应宿主中的旧入口。
 
 汇总包含 `Created / Updated / Unchanged / Ignored / Failed / Targets`。检查失败和忽略明细，并核对源文件、链接指向及宿主技能清单。
 

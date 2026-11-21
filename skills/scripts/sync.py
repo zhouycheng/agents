@@ -4,8 +4,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
+import platform
+import shutil
+import stat
 import sys
+import tempfile
 from dataclasses import dataclass
 from dataclasses import field
 from pathlib import Path
@@ -19,16 +25,25 @@ AGENT_NAMES = (
     ("Claude", ".claude"),
     ("Gemini", ".gemini"),
     ("WorkBuddy", ".workbuddy"),
+    ("CodeBuddy", ".codebuddy"),
+    ("Kimi Code", ".kimi-code"),
 )
+MACOS_COPY_ROOTS = (
+    ("Doubao CLI", "Doubao"),
+    ("Kimi Work", "Library/Application Support/kimi-desktop/daimon-share/daimon"),
+)
+COPY_STATE = Path(".local/state/agent-skill-sync")
+COPY_EXCLUDES = {".DS_Store", "__pycache__", ".git"}
 
 
 @dataclass(frozen=True)
 class AgentTarget:
-    """An installed agent root and the skills directory beneath it."""
+    """An agent's data root, skill directory and installation mode."""
 
     name: str
     root: Path
     skills: Path
+    mode: str = "link"
 
 
 @dataclass
@@ -44,28 +59,41 @@ def _home_directory(home: Path | None = None) -> Path:
     return Path(home).expanduser() if home is not None else Path.home()
 
 
+def agent_targets(
+    home: Path | None = None,
+    system: str | None = None,
+) -> list[AgentTarget]:
+    """Resolve supported user skill locations for synchronization and inventory."""
+    user_home = _home_directory(home)
+    targets: list[AgentTarget] = []
+    kimi_home = os.environ.get("KIMI_CODE_HOME")
+    for name, directory in AGENT_NAMES:
+        root = user_home / directory
+        if name == "Kimi Code" and kimi_home:
+            root = Path(os.path.expanduser(kimi_home)).absolute()
+        targets.append(AgentTarget(name, root, root / "skills"))
+    if (system or platform.system()) == "Darwin":
+        for name, directory in MACOS_COPY_ROOTS:
+            root = user_home / directory
+            targets.append(AgentTarget(name, root, root / "skills", mode="copy"))
+    return targets
+
+
 def discover_targets(
     home: Path | None = None,
     system: str | None = None,
 ) -> tuple[list[AgentTarget], list[str]]:
-    """Return installed agent roots and warnings for malformed roots."""
-
-    user_home = _home_directory(home)
-    # Supported hidden roots share one layout. The optional system argument is
-    # retained so callers can exercise platform discovery.
-    del system
-
+    """Select host locations present on disk without initializing an app store."""
     targets: list[AgentTarget] = []
     warnings: list[str] = []
-    for name, directory in AGENT_NAMES:
-        root = user_home / directory
-        skills = root / "skills"
-        if not os.path.lexists(root):
+    for target in agent_targets(home, system):
+        required = target.skills if target.mode == "copy" else target.root
+        if not os.path.lexists(required):
             continue
-        if not root.is_dir():
-            warnings.append(f"Skipping {name}: root is not a directory: {root}")
+        if not required.is_dir():
+            warnings.append(f"Skipping {target.name}: path is not a directory: {required}")
             continue
-        targets.append(AgentTarget(name=name, root=root, skills=skills))
+        targets.append(target)
     return targets, warnings
 
 
@@ -162,11 +190,186 @@ def _owned_skill_link(destination: Path, source: Path, repo_root: Path) -> bool:
         return False
 
 
+def _copy_registry_path(skills: Path, state_dir: Path) -> Path:
+    key = hashlib.sha256(os.fsencode(skills.resolve())).hexdigest()
+    return state_dir / f"{key}.json"
+
+
+def read_copy_records(skills: Path, state_dir: Path) -> dict[str, dict[str, str]]:
+    """Read the copy ownership records for this physical target directory."""
+    path = _copy_registry_path(skills, state_dir)
+    if not os.path.lexists(path):
+        return {}
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Skill copy records must be a regular file")
+    records = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(records, dict) or any(
+        not isinstance(entry, dict)
+        or not isinstance(entry.get("repo"), str)
+        or not isinstance(entry.get("digest"), str)
+        for entry in records.values()
+    ):
+        raise ValueError("Invalid skill copy records")
+    return records
+
+
+def _write_copy_records(path: Path, records: dict[str, dict[str, str]]) -> None:
+    descriptor, filename = tempfile.mkstemp(prefix=".copies-", dir=path.parent)
+    pending = Path(filename)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(records, stream, sort_keys=True)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        pending.replace(path)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def _skill_digest(root: Path) -> str:
+    """Fingerprint the copy's paths, permissions, file bytes and relative links."""
+    digest = hashlib.sha256()
+    pending = [root]
+    while pending:
+        path = pending.pop()
+        info = path.lstat()
+        attributes = [path.relative_to(root).as_posix(), info.st_mode]
+        if stat.S_ISDIR(info.st_mode):
+            pending.extend(sorted(
+                (child for child in path.iterdir() if child.name not in COPY_EXCLUDES),
+                reverse=True,
+            ))
+        elif stat.S_ISREG(info.st_mode):
+            attributes.append(info.st_size)
+        elif stat.S_ISLNK(info.st_mode):
+            link = path.readlink()
+            if link.is_absolute() or not path.resolve(strict=True).is_relative_to(root):
+                raise ValueError(f"Skill link leaves its package: {path.relative_to(root)}")
+            attributes.append(str(link))
+        else:
+            raise ValueError(f"Unsupported skill entry: {path.relative_to(root)}")
+        digest.update(json.dumps(attributes).encode("ascii") + b"\n")
+        if stat.S_ISREG(info.st_mode):
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _copy_matches(path: Path, digest: str) -> bool:
+    if path.is_symlink() or not path.is_dir():
+        return False
+    try:
+        return _skill_digest(path) == digest
+    except (FileNotFoundError, RuntimeError, ValueError):
+        return False
+
+
+def _sync_copy(
+    source: Path,
+    destination: Path,
+    repo: str,
+    registry: Path,
+    records: dict[str, dict[str, str]],
+    summary: SyncSummary,
+) -> None:
+    previous = None
+    if os.path.lexists(destination):
+        entry = records.get(destination.name)
+        if not entry or entry["repo"] != repo or not _copy_matches(destination, entry["digest"]):
+            summary.ignored.append(destination)
+            return
+        previous = entry["digest"]
+
+    package = source.resolve()
+    if destination.is_relative_to(package) or package.is_relative_to(destination):
+        raise ValueError("Source skill overlaps the copy destination")
+    digest = _skill_digest(package)
+    if digest == previous:
+        summary.unchanged += 1
+        return
+
+    entry = {"repo": repo, "digest": digest}
+    temporary = Path(tempfile.mkdtemp(prefix=".skill-sync-", dir=destination.parent))
+    pending, backup = temporary / "new", temporary / "previous"
+    keep_temporary = reserved = published = False
+    try:
+        shutil.copytree(package, pending, symlinks=True, ignore=shutil.ignore_patterns(*COPY_EXCLUDES))
+        if _skill_digest(pending) != digest:
+            raise OSError("Source skill changed while it was being copied")
+        if previous is not None:
+            if not _copy_matches(destination, previous):
+                summary.ignored.append(destination)
+                return
+        elif os.path.lexists(destination):
+            summary.ignored.append(destination)
+            return
+
+        try:
+            if previous is not None:
+                destination.rename(backup)
+            destination.mkdir()
+            reserved = True
+            pending.replace(destination)
+            published = True
+            _write_copy_records(registry, {**records, destination.name: entry})
+        except BaseException:
+            try:
+                if published:
+                    if not _copy_matches(destination, digest):
+                        raise OSError("Destination changed during rollback")
+                    destination.rename(pending)
+                elif reserved:
+                    destination.rmdir()
+                if backup.exists():
+                    if os.path.lexists(destination):
+                        raise FileExistsError("Destination was recreated during rollback")
+                    backup.rename(destination)
+            except OSError as rollback_error:
+                keep_temporary = True
+                raise OSError(f"Rollback failed. Recovery files: {temporary}") from rollback_error
+            raise
+
+        records[destination.name] = entry
+        if previous is None:
+            summary.created += 1
+        else:
+            summary.updated += 1
+    finally:
+        if not keep_temporary:
+            shutil.rmtree(temporary)
+
+
+def _sync_copies(repo_root: Path, skills: Path, sources: Sequence[Path],
+                 summary: SyncSummary, state_dir: Path) -> None:
+    import fcntl
+
+    destination_dir = skills.resolve(strict=True)
+    if not destination_dir.is_dir():
+        raise NotADirectoryError("Copy target must be an existing skill directory")
+    state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    registry = _copy_registry_path(destination_dir, state_dir)
+    lock = os.open(registry.with_suffix(".lock"), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(lock, "rb") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        records = read_copy_records(destination_dir, state_dir)
+        repo = str(repo_root.resolve())
+        for source in sources:
+            destination = destination_dir / source.name
+            try:
+                _sync_copy(source, destination, repo, registry, records, summary)
+            except (OSError, RuntimeError, ValueError) as error:
+                summary.failures.append((destination, str(error)))
+
+
 def sync_target(
     repo_root: Path,
     target: AgentTarget,
     sources: Sequence[Path],
     summary: SyncSummary,
+    *,
+    state_dir: Path | None = None,
 ) -> None:
     """Synchronize all sources to one target, recording per-target failures."""
 
@@ -175,8 +378,11 @@ def sync_target(
         return
     try:
         _validate_source_names(sources)
+        if target.mode == "copy":
+            _sync_copies(repo_root, target.skills, sources, summary, state_dir or Path.home() / COPY_STATE)
+            return
         _ensure_skills_directory(target.skills)
-    except (OSError, ValueError) as error:
+    except (OSError, RuntimeError, ValueError) as error:
         summary.failures.append((target.skills, str(error)))
         return
     for source in sources:
@@ -212,11 +418,14 @@ def _render_targets(
 ) -> None:
     output.write("\x1b[2J\x1b[H")
     output.write("Select agent skill directories (Space=toggle, Enter=sync, q=cancel)\n\n")
+    home = Path.home()
     for index, (target, is_selected) in enumerate(zip(targets, selected)):
         marker = "x" if is_selected else " "
         cursor = ">" if index == focused else " "
-        output.write(f"{cursor} [{marker}] {target.name}\n")
-        output.write(f"      {target.skills}\n")
+        mode = "copy" if target.mode == "copy" else "symlink"
+        output.write(f"{cursor} [{marker}] {target.name} ({mode})\n")
+        path = Path("~") / target.skills.relative_to(home) if target.skills.is_relative_to(home) else target.skills
+        output.write(f"      {path}\n")
     output.flush()
 
 

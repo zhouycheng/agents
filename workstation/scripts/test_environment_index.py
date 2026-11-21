@@ -232,6 +232,59 @@ class SourceTests(unittest.TestCase):
             self.assertEqual(records[0]['bundle_id'], 'org.freecad.FreeCAD')
             self.assertEqual(records[0]['name'], 'FreeCAD Weekly')
 
+    def test_host_inventory_uses_sync_paths_and_distinguishes_runtime_from_data(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / 'repo'
+            source = repo / 'skills/scripts/sync.py'
+            source.parent.mkdir(parents=True)
+            source.write_bytes((inventory.ROOT.parent / 'skills/scripts/sync.py').read_bytes())
+            applications = root / 'Applications'
+            for app, info in (('Unknown', {}), ('Kimi', {'CFBundleIdentifier': 'com.moonshot.kimichat'})):
+                plist = applications / (app + '.app') / 'Contents/Info.plist'
+                plist.parent.mkdir(parents=True)
+                plist.write_bytes(plistlib.dumps(info))
+
+            binaries = root / 'bin'
+            binaries.mkdir()
+            for command in ('kimi', 'doubao'):
+                binary = binaries / command
+                binary.write_text('#!/bin/sh\n')
+                binary.chmod(0o755)
+            kimi_code = root / 'custom-kimi'
+            kimi_work = root / 'Library/Application Support/kimi-desktop/daimon-share/daimon/skills'
+            doubao = root / 'Doubao/skills'
+            codebuddy = root / '.codebuddy/skills'
+            for path in (kimi_code, kimi_work, doubao, codebuddy):
+                path.mkdir(parents=True)
+            demo = doubao / 'example/SKILL.md'
+            demo.parent.mkdir()
+            demo.write_text('Example skill')
+
+            def run(command, **kwargs):
+                return subprocess.CompletedProcess(command, 0, '', '')
+
+            with mock.patch('platform.system', return_value='Darwin'), mock.patch.dict(os.environ, {
+                'KIMI_CODE_HOME': str(kimi_code),
+                'ANDROID_HOME': str(root / 'sdk'),
+            }):
+                result = inventory_sources.collect({}, run, str(binaries), repo, home=root,
+                                                   app_roots=[applications])
+
+            hosts = {item['name']: item for item in result['records'] if item['kind'] == 'host'}
+            self.assertEqual(set(hosts), {'Kimi Code', 'Kimi Work', 'Doubao CLI', 'CodeBuddy'})
+            self.assertEqual(hosts['Kimi Code']['skills_path'], str(kimi_code / 'skills'))
+            self.assertEqual(hosts['Kimi Code']['sync_mode'], 'link')
+            self.assertTrue(hosts['Kimi Code']['cli_present'])
+            self.assertEqual(hosts['Kimi Work']['skills_path'], str(kimi_work))
+            self.assertEqual(hosts['Kimi Work']['sync_mode'], 'copy')
+            self.assertTrue(hosts['Kimi Work']['application_present'])
+            self.assertTrue(hosts['Doubao CLI']['cli_present'])
+            self.assertTrue(hosts['CodeBuddy']['data_root_present'])
+            self.assertFalse(hosts['CodeBuddy']['installed'])
+            skills = [item for item in result['records'] if item['kind'] == 'skill']
+            self.assertEqual([(item['host'], item['name']) for item in skills], [('Doubao CLI', 'example')])
+
     def test_source_timeout_does_not_discard_other_sources(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
