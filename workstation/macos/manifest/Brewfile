@@ -38,6 +38,7 @@ brew "git-filter-repo"
 npm "@colbymchenry/codegraph"   # 全局 CodeGraph CLI
 npm "firecrawl-cli"             # 全局 Firecrawl CLI
 brew "lazygit"
+brew "mysql@8.4"                 # 本地 MySQL 学习环境
 brew "ninja"
 brew "node"
 brew "openjdk@21"
