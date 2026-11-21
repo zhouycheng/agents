@@ -50,6 +50,10 @@ android_env() {
   python3 "$HOME/.agents/workstation/macos/manifest/gradle/android-env.py" "$@"
 }
 
+android_new() {
+  python3 "$HOME/.agents/workstation/macos/manifest/gradle/android-new.py" "$@"
+}
+
 # 把新项目的 Wrapper 切到已校验的 Gradle 镜像（先 --check，再 --apply）。
 gradle_mirror() {
   /bin/sh "$HOME/.agents/workstation/macos/manifest/gradle/use-mirrors.sh" "$@"

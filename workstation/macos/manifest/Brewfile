@@ -28,7 +28,6 @@ brew "poppler"
 brew "yazi"
 
 # ==== 开发工具 ====
-cask "android-studio"
 cask "android-cli"             # Android SDK package management; Homebrew pins the Google download hash
 brew "cocoapods"                # Flutter iOS simulator dependencies
 brew "cmake"

@@ -522,13 +522,13 @@
       ]
     },
     {
-      "name": "android-studio",
+      "name": "android-cli",
       "kind": "package",
       "source": "homebrew",
-      "observed_version": "2026.1.4.8,quail4-patch1",
+      "observed_version": "1.0.16406183",
       "path": null,
       "version_policy": "安装后核对版本",
-      "version_requirement": "AI-261.26222.65.2614.16379836",
+      "version_requirement": "1.0.16406183",
       "stage": "语言运行时与 SDK",
       "status": "可自动恢复",
       "confirmed": true,
@@ -536,7 +536,7 @@
         "brew",
         "install",
         "--cask",
-        "android-studio"
+        "android-cli"
       ]
     },
     {
@@ -1598,10 +1598,10 @@
       "name": "build;templates",
       "kind": "sdk",
       "source": "android_sdk",
-      "observed_version": "0.1.1",
+      "observed_version": "0.1.3",
       "path": "${HOME}/Library/Android/sdk/build/templates",
       "version_policy": "安装后核对版本",
-      "version_requirement": "0.1.1",
+      "version_requirement": "0.1.3",
       "stage": "语言运行时与 SDK",
       "status": "可自动恢复",
       "confirmed": false,
@@ -1624,22 +1624,6 @@
       "command": [
         "sdkmanager",
         "cmake;3.22.1"
-      ]
-    },
-    {
-      "name": "emulator",
-      "kind": "sdk",
-      "source": "android_sdk",
-      "observed_version": "37.1.11",
-      "path": "${HOME}/Library/Android/sdk/emulator",
-      "version_policy": "安装后核对版本",
-      "version_requirement": "37.1.11",
-      "stage": "语言运行时与 SDK",
-      "status": "可自动恢复",
-      "confirmed": false,
-      "command": [
-        "sdkmanager",
-        "emulator"
       ]
     },
     {
@@ -1720,40 +1704,6 @@
       "command": [
         "sdkmanager",
         "sources;android-37.0"
-      ]
-    },
-    {
-      "name": "system-images;android-37.0;google_apis;arm64-v8a",
-      "kind": "sdk",
-      "source": "android_sdk",
-      "observed_version": "6",
-      "path": "${HOME}/Library/Android/sdk/system-images/android-37.0/google_apis/arm64-v8a",
-      "version_policy": "安装后核对版本",
-      "version_requirement": "6",
-      "stage": "语言运行时与 SDK",
-      "status": "可自动恢复",
-      "confirmed": false,
-      "command": [
-        "sdkmanager",
-        "system-images;android-37.0;google_apis;arm64-v8a"
-      ]
-    },
-    {
-      "name": "android-cli",
-      "kind": "package",
-      "source": "homebrew",
-      "observed_version": "1.0.16406183",
-      "path": null,
-      "version_policy": "安装渠道",
-      "version_requirement": null,
-      "stage": "宿主与技能",
-      "status": "可自动恢复",
-      "confirmed": true,
-      "command": [
-        "brew",
-        "install",
-        "--cask",
-        "android-cli"
       ]
     },
     {

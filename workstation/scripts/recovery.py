@@ -12,7 +12,7 @@ STAGES = ['基础工具', '语言运行时与 SDK', '受管配置', '宿主与�
 def export(snapshot, manifest):
     snapshot = clean(snapshot)
     requirements = json.loads((manifest / 'gradle/distributions.json').read_text())['tools']
-    pinned = {'flutter': requirements['flutter'], 'android-studio': requirements['studio'],
+    pinned = {'flutter': requirements['flutter'], 'android-cli': requirements['android_cli'],
               'android-commandlinetools': requirements['android_cli']}
     declared = {(item['type'], item['name']) for item in snapshot['sections']['packages'].get('declared', [])}
     records = snapshot.get('index', {}).get('records', [])
@@ -20,7 +20,7 @@ def export(snapshot, manifest):
     items = []
     for item in records:
         manager, name, version = item.get('manager'), item['name'], item.get('version')
-        runtime = name in {'node', 'ruby', 'rust', 'rustup', 'uv', 'flutter', 'android-studio', 'android-commandlinetools'} or name.startswith(('python@', 'openjdk'))
+        runtime = name in {'node', 'ruby', 'rust', 'rustup', 'uv', 'flutter', 'android-cli', 'android-commandlinetools'} or name.startswith(('python@', 'openjdk'))
         command, status, stage, confirmed = None, '需要人工操作', 1, False
         if item['kind'] == 'package':
             if manager == 'brew':

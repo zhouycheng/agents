@@ -28,7 +28,7 @@ bin/workstation inventory export --format markdown
 - 按 [uv 官方安装说明](https://docs.astral.sh/uv/getting-started/installation/) 准备 uv，再安装清单中的 Python 版本及选定工具。
 - 按 [Rustup 安装入口](https://rustup.rs/) 准备 Rustup，再安装选定工具链；清单中标记 `default` 的版本包含设置默认工具链的后续命令。
 - 全局 npm、Cargo 和 Ruby gem 按对应运行时恢复；系统提供的 Python 包保留人工处理状态。
-- 安装 Android Studio、Android CLI 与 Flutter；用 `sdkmanager` 恢复选定 SDK 组件。核对当前工具模板和校验值后，按 Android / Flutter 技能完成准备与验证。
+- 安装 Android CLI 与 Flutter；恢复真机开发所需的 Android SDK 组件。核对当前工具模板和校验值后，按 Android / Flutter 技能完成准备与验证。
 - Xcode、商店应用及宿主应用按安装渠道恢复；账号登录和许可在本机完成。
 
 一般 Homebrew 软件按安装渠道恢复，观察版本供复核。运行时与 SDK 条目保留 `version_requirement` 或组件标识；安装后核对要求，固定模板版本以 manifest 为依据。宿主提供的运行时由宿主恢复，其来源在索引中单独记录。

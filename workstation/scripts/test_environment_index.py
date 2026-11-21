@@ -1,4 +1,5 @@
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -164,6 +165,42 @@ class InventorySchemaTests(unittest.TestCase):
         self.assertEqual(section['configuration_status'], 'drift')
         self.assertEqual(section['cache_status'], 'missing')
 
+    def test_android_sdk_checks_support_physical_device_only(self):
+        spec = importlib.util.spec_from_file_location('android_env', inventory.MANIFEST / 'gradle/android-env.py')
+        android_env = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(android_env)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sdk, gradle, prefix = root / 'sdk', root / 'gradle', root / 'brew'
+            components = ('platform-tools/adb', 'platforms/android-36/android.jar',
+                          'platforms/android-37.0/android.jar', 'build-tools/36.0.0/aapt2',
+                          'ndk/28.2.13676358/source.properties', 'cmake/3.22.1/bin/cmake')
+            for component in components:
+                path = sdk / component
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            java = prefix / 'opt/openjdk@17/libexec/openjdk.jdk/Contents/Home/bin/java'
+            java.parent.mkdir(parents=True)
+            java.touch()
+            target = gradle / 'init.d/10-codex-android-mirrors.init.gradle'
+            target.parent.mkdir(parents=True)
+            target.write_bytes((android_env.ROOT / 'codex-android-mirrors.init.gradle').read_bytes())
+            (gradle / 'gradle.properties').write_text(
+                f'org.gradle.java.installations.paths={prefix}/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home,'
+                f'{prefix}/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home\n')
+            gui = {'PUB_HOSTED_URL': 'https://pub.flutter-io.cn',
+                   'FLUTTER_STORAGE_BASE_URL': 'https://storage.flutter-io.cn'}
+            def launchctl(command, **kwargs):
+                return subprocess.CompletedProcess(command, 0, gui[command[-1]])
+            with mock.patch.object(android_env, 'HOME', root), \
+                    mock.patch.object(android_env, 'BREW_PREFIX', prefix), \
+                    mock.patch.dict(os.environ, {'ANDROID_HOME': str(sdk)}), \
+                    mock.patch.object(android_env, 'matches', return_value=True), \
+                    mock.patch.object(android_env.subprocess, 'run', side_effect=launchctl):
+                self.assertEqual(android_env.configuration(gradle, False), [])
+                (sdk / 'platform-tools/adb').unlink()
+                self.assertTrue(any('platform-tools/adb' in issue for issue in android_env.configuration(gradle, False)))
+
 
 class SourceTests(unittest.TestCase):
     def test_java_launcher_reports_the_runtime_installation_source(self):
@@ -220,9 +257,11 @@ class RecoveryTests(unittest.TestCase):
     def test_candidates_preserve_intent_versions_and_stage_order(self):
         value = snapshot()
         gem_version = '.'.join(('0', '6', '4', '1'))
-        value['sections']['packages']['declared'] = [{'type': 'brew', 'name': 'node'}]
+        value['sections']['packages']['declared'] = [{'type': 'brew', 'name': 'node'},
+                                                     {'type': 'cask', 'name': 'android-cli'}]
         value['index']['records'] = [
             inventory_sources.record('package', 'node', 'homebrew', version='26.9.0', manager='brew', direct=True),
+            inventory_sources.record('package', 'android-cli', 'homebrew', version='1.0.16406183', manager='cask'),
             inventory_sources.record('package', 'extra', 'homebrew', version='1.0.0', manager='brew', direct=True),
             inventory_sources.record('package', 'dependency', 'homebrew', manager='brew', direct=False),
             inventory_sources.record('runtime', 'Python', 'uv', version='3.12.14', manager='uv-python'),
@@ -236,6 +275,9 @@ class RecoveryTests(unittest.TestCase):
         self.assertTrue(by_name['node']['confirmed'])
         self.assertEqual(by_name['node']['stage'], recovery.STAGES[1])
         self.assertEqual(by_name['node']['version_requirement'], '26.9.0')
+        self.assertTrue(by_name['android-cli']['confirmed'])
+        self.assertEqual(by_name['android-cli']['version_requirement'], '1.0.16406183')
+        self.assertEqual(by_name['android-cli']['stage'], recovery.STAGES[1])
         self.assertFalse(by_name['extra']['confirmed'])
         self.assertNotIn('dependency', by_name)
         self.assertEqual(by_name['Python']['command'], ['uv', 'python', 'install', '3.12.14'])

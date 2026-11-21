@@ -16,7 +16,6 @@ from shell_config import matches
 HOME = Path.home()
 BREW_PREFIX = Path(os.environ.get('HOMEBREW_PREFIX') or ('/opt/homebrew' if Path('/opt/homebrew').exists() else '/usr/local'))
 FLUTTER = BREW_PREFIX / 'share/flutter'
-STUDIO = Path('/Applications/Android Studio.app/Contents')
 JAVA = BREW_PREFIX / 'opt/openjdk@21/bin/java'
 WRAPPER = FLUTTER / 'bin/cache/artifacts/gradle_wrapper/gradle/wrapper/gradle-wrapper.jar'
 LOCK = ROOT / 'distributions.json'
@@ -39,7 +38,6 @@ def facts():
             return 'missing or unreadable'
     return {
         'flutter': read_or_missing(lambda: json.loads((FLUTTER / 'bin/cache/flutter.version.json').read_text())['frameworkVersion']),
-        'studio': read_or_missing(lambda: json.loads((STUDIO / 'Resources/product-info.json').read_text())['version']),
         'android_cli': read_or_missing(lambda: subprocess.check_output(
             [shutil.which('android') or str(BREW_PREFIX / 'bin/android'), '--version'],
             text=True, timeout=15, stderr=subprocess.DEVNULL).strip()),
@@ -70,8 +68,7 @@ def configuration(home, prepare):
     sdk = Path(os.environ.get('ANDROID_HOME', HOME / 'Library/Android/sdk'))
     for component in ('platform-tools/adb', 'platforms/android-36/android.jar',
                       'platforms/android-37.0/android.jar', 'build-tools/36.0.0/aapt2',
-                      'ndk/28.2.13676358/source.properties', 'cmake/3.22.1/bin/cmake',
-                      'system-images/android-37.0/google_apis/arm64-v8a/package.xml'):
+                      'ndk/28.2.13676358/source.properties', 'cmake/3.22.1/bin/cmake'):
         if not (sdk / component).exists():
             issues.append(f'SDK component missing (outside Maven mirror scope): {component}')
     # Inspect deployed shell without starting a shell or changing GUI environment.

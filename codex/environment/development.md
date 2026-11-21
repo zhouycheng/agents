@@ -30,6 +30,8 @@ bin/workstation inventory show
 
 Android SDK 默认位置为 `~/Library/Android/sdk`，实际路径以 `ANDROID_HOME`、`~/.androidrc` 和 IDE 设置为准。日常 SDK 包管理使用 `android sdk`；许可证及诊断可使用 `sdkmanager`。SDK 平台、NDK、系统镜像、IDE 插件和 iOS Simulator runtime 均按项目需求单独核验。
 
+创建 API 37 的 Android CLI 项目时，`android_new <新目录>` 可在原生模板基础上应用已核验的 AGP 和 Gradle 兼容版本；参数与边界见 Gradle 环境说明。
+
 首次部署、工具升级或 Wrapper 缓存回收后，按 [Android / Flutter 技能](../../skills/workstation/android-flutter-env/SKILL.md) 执行：
 
 ```text
