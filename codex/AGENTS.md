@@ -145,6 +145,6 @@ Commit、push、创建 PR、merge、tag、release、deploy 以及其他会改变
 
 发送或保存前复核完整输出，包括工具结果的摘要、异常信息和链接元数据。本机连接参数、设备实际地址、凭据和账号数据保存在仓库外的私有配置中，输出只保留用途、字段定义和配置引用。
 
-## 工作站状态入口
+## Agent 工具
 
-本机环境用于帮助新会话定位能力，以及支持开发环境恢复。先读 `~/.codex/environment/INDEX.md` 和 `~/.local/state/env/overview.md`，明细按需通过 `~/.agents/workstation/bin/workstation inventory find <关键词> --json` 查询。长期配置由 `~/.agents/workstation/macos/manifest/` 管理；`inventory refresh` 更新仓库外的概览与索引，`inventory export` 生成可审阅的恢复候选。核对 `generated_at`、`config_digest`、分区与来源状态；超过 12 小时、配置变化或来源为 `unknown` 时刷新。安装来源、当前进程可发现状态与实际核验结果分别判断，项目依赖按任务定向验证。路径与来源引用遵循“身份与路径输出”规则。部署、安装和恢复按明确授权执行。
+通过 `agentctl status` 和 `agentctl conflicts` 核对宿主与同步状态。按任务需要查阅 `~/.codex/environment/INDEX.md`。开发环境仅按项目依赖定向检查。

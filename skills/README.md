@@ -1,151 +1,16 @@
 # Agent 技能
 
-自管技能统一在 `~/.agents/skills/` 按职责分类维护。当前有 **36 个可同步技能包**；技能包内的脚本、参考资料、资源和宿主变体随包维护。
-
-[技能分类](#技能分类) · [宿主同步](#宿主同步) · [问题反馈](https://github.com/zhouycheng/agents/issues)
-
-## 技能分类
-
-| 目录 | 数量 | 用途 |
-| --- | ---: | --- |
-| [dart-flutter/](dart-flutter/) | 2 | Dart 与 Flutter |
-| [coding/](coding/) | 6 | 代码与交付 |
-| [writing/](writing/) | 2 | 写作与提示词 |
-| [design-media/](design-media/) | 10 | 设计与图像 |
-| [documents/](documents/) | 3 | 文档与图表 |
-| [browser-research/](browser-research/) | 3 | 浏览器与研究 |
-| [agent-workflows/](agent-workflows/) | 5 | Agent 工作流 |
-| [workstation/](workstation/) | 5 | 工作站 |
-
-### Dart 与 Flutter
-
-| 技能 | 用途 |
-| --- | --- |
-| [dart-setup-ffi-assets](dart-flutter/dart-setup-ffi-assets/SKILL.md) | 用 Native Assets 打包 C/C++ 动态库 |
-| [flutter-apply-architecture-best-practices](dart-flutter/flutter-apply-architecture-best-practices/SKILL.md) | 按 UI、逻辑、数据三层组织应用 |
-
-### 代码与交付
-
-| 技能 | 用途 |
-| --- | --- |
-| [codex-with-chatgpt](coding/codex-with-chatgpt/SKILL.md) | 用 ChatGPT 辅助规划和评审 Codex 编码任务 |
-| [github-actions-deploy](coding/github-actions-deploy/SKILL.md) | 添加或提速 GitHub Actions 容器镜像构建、发布与服务器部署流程 |
-| [implement-specs](coding/implement-specs/SKILL.md) | 根据已批准的产品与技术规格实现功能并保持规格同步 |
-| [mcp-builder](coding/mcp-builder/SKILL.md) | 构建 Python 或 TypeScript 的 MCP 服务器 |
-| [react-best-practices](coding/react-best-practices/SKILL.md) | React/Next.js 性能优化规范（Vercel 工程实践） |
-| [tailscale-docker-deploy](coding/tailscale-docker-deploy/SKILL.md) | 判断或完成 Docker 容器化，并通过 Tailscale SSH 部署到 Linux Compose 服务器 |
-
-### 写作与提示词
-
-| 技能 | 用途 |
-| --- | --- |
-| [no-negative-echo](writing/no-negative-echo/SKILL.md) | 按已确认的目标整理正文、标题、文件名和交付说明，保留必要边界事实 |
-| [prompt-optimizer-skill](writing/prompt-optimizer-skill/SKILL.md) | 把草稿提示词改写成可验收的标准结构提示词 |
-
-### 设计与图像
-
-| 技能 | 用途 |
-| --- | --- |
-| [chatgpt-imagegen](design-media/chatgpt-imagegen/SKILL.md) | 用已授权的图像生成后端制作图片与 GIF/WebP 动图 |
-| [frontend-design](design-media/frontend-design/SKILL.md) | 根据项目简报探索字体、配色与版式，比较页面设计方向 |
-| [image-to-psb](design-media/image-to-psb/SKILL.md) | 把图片、插画或 PDF 页还原为分层可编辑的 Photoshop PSB |
-| [ip-as-logo](design-media/ip-as-logo/SKILL.md) | 提出 IP 吉祥物方向并生成极简候选图 |
-| [arco-design](design-media/arco-design/SKILL.md) | 用 Arco Design 的 React 组件构建表格、表单和管理后台。[上游版本](https://github.com/arco-design/arco-design-skill/tree/47b174eb9c5866db3d1de20bd4a4ce5f2541eb8a/skills/arco-design) |
-| [arco-design-vue](design-media/arco-design-vue/SKILL.md) | 用 Arco Design 的 Vue 3 组件构建数据产品与后台界面。[上游版本](https://github.com/arco-design/arco-design-skill/tree/47b174eb9c5866db3d1de20bd4a4ce5f2541eb8a/skills/arco-design-vue) |
-| [design-taste-frontend](design-media/design-taste-frontend/SKILL.md) | 为官网、作品集和产品展示页确定主视觉、排版及页面节奏（Taste 2.5.1）。[上游版本](https://github.com/Leonxlnx/taste-skill/tree/f6b76575f949707b4e3c37cd86cb44b0b98643e8/skills/taste-skill) |
-| [impeccable](design-media/impeccable/SKILL.md) | 评审和调整已有页面的构图、重复卡片、层级与留白。[上游版本](https://github.com/pbakaus/impeccable/tree/b49177d32788f2dc585c42831d845dacf1ebed2c/.agents/skills/impeccable) |
-| [semi-design-guide](design-media/semi-design-guide/SKILL.md) | 按 Semi Design 组件规范实现和验证 React 产品界面。[上游版本](https://github.com/DouyinFE/semi-design/tree/a7833812f63ad3fb06eee35a15de57437d5113ec/ecosystem/semi-ui-skills) |
-| [ui-ux-pro-max](design-media/ui-ux-pro-max/SKILL.md) | 通过本地目录检索为多页面产品选择配色、字体、交互与设计规范。[上游版本](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/f76d1653d7467fc11fb9d9d79295a421c92ab958/cli) |
-
-### 文档与图表
-
-| 技能 | 用途 |
-| --- | --- |
-| [docling](documents/docling/SKILL.md) | 把 PDF、DOCX、PPTX、XLSX 等文档转换成 Markdown |
-| [drawio-skill](documents/drawio-skill/SKILL.md) | 绘制流程图、架构图、UML、网络拓扑等各类图并导出 |
-| [pptx](documents/pptx/SKILL.md) | 创建、读取、编辑 PowerPoint 演示文稿 |
-
-### 浏览器与研究
-
-| 技能 | 用途 |
-| --- | --- |
-| [browser-use](browser-research/browser-use/SKILL.md) | 通过 CDP 直接控制浏览器，做自动化、抓取、测试和截图 |
-| [playwright-cli](browser-research/playwright-cli/SKILL.md) | 用 Playwright 自动化浏览器操作与页面测试 |
-| [research](browser-research/research/SKILL.md) | 委派多 Agent 调查复杂问题，并返回精炼结论与证据 |
-
-### Agent 工作流
-
-| 技能 | 用途 |
-| --- | --- |
-| [lark-wiki](agent-workflows/lark-wiki/SKILL.md) | 查询、归档和维护飞书个人知识库中的资料与主题 |
-| [project-manager](agent-workflows/project-manager/SKILL.md) | 项目总管：明确计划、分派岗位会话并跟进交付 |
-| [skill-doctor](agent-workflows/skill-doctor/SKILL.md) | 根据真实对话评估 Agent Skills，并提出具体改进建议 |
-| [update-skill](agent-workflows/update-skill/SKILL.md) | 创建、更新和完善本仓库中的 SKILL.md |
-| [work-delivery-log](agent-workflows/work-delivery-log/SKILL.md) | 共享工作成果记录、历史补录与到期目录归档，供 Codex 与 WorkBuddy 共用 |
-
-### 工作站
-
-| 技能 | 用途 |
-| --- | --- |
-| [android-flutter-env](workstation/android-flutter-env/SKILL.md) | 核验和准备 Android / Flutter、Gradle Wrapper 环境 |
-| [macos-shell-env](workstation/macos-shell-env/SKILL.md) | 部署和排查工作站的受管 zsh 环境 |
-| [workstation-audit](workstation/workstation-audit/SKILL.md) | 只读核对工作站配置、能力与本机清单 |
-| [workstation-lookup](workstation/workstation-lookup/SKILL.md) | 从任何项目快速读取本机环境清单、判断时效并定向核验；配置维护由统一工作站技能负责 |
-| [workstation-provision](workstation/workstation-provision/SKILL.md) | 按明确的配置或安装决定部署工作站组件 |
-
-## 安装
-
-本目录是统一 Agent 仓库的技能模块；Git 根目录为 `~/.agents`，工作站配置和 Codex 全局规则分别位于同级 `workstation/`、`codex/`。
-
-```sh
-git clone https://github.com/zhouycheng/agents.git ~/.agents
-```
+每个技能使用独立目录和 SKILL.md，按用途分类。通过 `agentctl` 选择参与同步的宿主，通过 `agentctl skills` 查看目录。
 
 ## 宿主同步
 
-在交互式终端运行：
-
-```sh
-python3 ~/.agents/skills/scripts/sync.py
-```
-
-默认源目录是脚本所在仓库的 `skills/`；可用 `--repo /完整/技能目录` 指定其他来源。脚本递归扫描分类目录，发现 `SKILL.md` 后将该目录作为完整技能包，停止向包内递归。隐藏目录和源目录软链接会被跳过。重名技能包会在写入前报告全部冲突路径。
-
-菜单显示本机可用的目标目录和同步方式。用空格选择宿主，再按回车同步。
-
-| 宿主 | 用户级 Skill 路径 | 方式 |
-| --- | --- | --- |
-| TRAE CN | `~/.trae-cn/skills/` | 软链接 |
-| Codex | `~/.codex/skills/` | 软链接 |
-| Claude Code | `~/.claude/skills/` | 软链接 |
-| Gemini CLI | `~/.gemini/skills/` | 软链接 |
-| WorkBuddy | `~/.workbuddy/skills/` | 软链接 |
-| CodeBuddy | `~/.codebuddy/skills/` | 软链接 |
-| Kimi Code | `$KIMI_CODE_HOME/skills/`，默认 `~/.kimi-code/skills/` | 软链接 |
-| Doubao CLI（macOS） | `~/Doubao/skills/` | 副本 |
-| Kimi Work（macOS） | `~/Library/Application Support/kimi-desktop/daimon-share/daimon/skills/` | 副本 |
-
-软链接目标在宿主根目录存在时可选。同名源包移动后，脚本会重定向指向本仓库的旧链接。
-
-副本目标在 Skill 目录已存在时可选。脚本在 `~/.local/state/agent-skill-sync/` 记录每份副本的来源和安装时的内容摘要。下次同步会更新内容仍与安装记录一致的副本。复制保留技能文件和执行权限，跳过 `.DS_Store`、`__pycache__` 和 Git 元数据。Doubao CLI 的账号工作区和 Kimi Work 的插件目录由各自客户端管理。
-
-同名的非受管内容、用户修改过的副本及其他来源的链接保留，列入 `Ignored`。技能退役时按需清理对应宿主中的旧入口。
-
-汇总包含 `Created / Updated / Unchanged / Ignored / Failed / Targets`。检查失败和忽略明细，并核对源文件、链接指向及宿主技能清单。
-
-分类用于组织源文件，技能仍按各自的 `name`、`description` 和 `SKILL.md` 被宿主发现。Codex 会检测技能变化；刷新后在技能清单核对入口，必要时重新启动客户端。
+`agentctl conflicts` 查看待处理项。删除某个宿主的入口只影响该宿主。链接指向共享源，编辑文件会直接修改共享版本。插件自带内容由宿主管理。
 
 ## 维护与验证
 
-在 `~/.agents` 执行：
-
 ```sh
-python3 -m unittest discover -s skills/scripts -p 'test_*.py'
-python3 -m unittest discover -s skills/agent-workflows/skill-doctor/scripts -p 'test_*.py'
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 -m unittest discover -s agent-workflows/skill-doctor/scripts -p 'test_*.py'
 ```
 
-技能与引用文档在本仓库维护，执行入口以当前 `SKILL.md`、实际脚本和宿主工具为准。
-
-## 许可
-
-按各技能目录中的 `LICENSE`、`LICENSE.txt` 或注明的上游许可核对。
+按各技能目录中的 LICENSE、LICENSE.txt 或注明的上游许可核对。

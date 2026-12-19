@@ -18,20 +18,14 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Test skill synchronization
-        run: python3 workstation/scripts/privacy.py --run python3 -m unittest discover -s skills/scripts -p 'test_*.py'
+        run: python3 scripts/privacy.py --run python3 -m unittest discover -s skills/scripts -p 'test_*.py'
       - name: Test skill discovery and reporting
-        run: python3 workstation/scripts/privacy.py --run python3 -m unittest discover -s skills/agent-workflows/skill-doctor/scripts -p 'test_*.py'
-      - name: Test workstation safeguards
-        run: python3 workstation/scripts/privacy.py --run python3 -m unittest discover -s workstation/scripts -p 'test_*.py'
+        run: python3 scripts/privacy.py --run python3 -m unittest discover -s skills/agent-workflows/skill-doctor/scripts -p 'test_*.py'
       - name: Test delivery ledger
-        run: python3 workstation/scripts/privacy.py --run python3 -m unittest discover -s skills/agent-workflows/work-delivery-log/scripts -p 'test_*.py'
+        run: python3 scripts/privacy.py --run python3 -m unittest discover -s skills/agent-workflows/work-delivery-log/scripts -p 'test_*.py'
       - name: Test image tool helpers
-        run: python3 workstation/scripts/privacy.py --run python3 -m unittest discover -s skills/design-media/chatgpt-imagegen -p 'test_*.py'
+        run: python3 scripts/privacy.py --run python3 -m unittest discover -s skills/design-media/chatgpt-imagegen -p 'test_*.py'
       - name: Install credential checker
         run: HOMEBREW_NO_AUTO_UPDATE=1 brew install gitleaks
       - name: Check project information and links
-        run: python3 workstation/scripts/check_project.py --links --history
-      - name: Check shell syntax
-        run: |
-          git ls-files -z 'workstation/*.sh' 'workstation/**/*.sh' | xargs -0 -n 1 /bin/bash -n
-          /bin/zsh -n workstation/macos/manifest/zsh/zshrc.snippet
+        run: python3 scripts/check_project.py --links --history

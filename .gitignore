@@ -22,3 +22,7 @@ __pycache__/
 .vscode/
 
 .no-negative-echo-install.lock
+
+# External Tabbit skills managed by the host
+/skills/create-magic-app
+/skills/tabbit
