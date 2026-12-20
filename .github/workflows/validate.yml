@@ -17,8 +17,6 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Test skill synchronization
-        run: python3 scripts/privacy.py --run python3 -m unittest discover -s skills/scripts -p 'test_*.py'
       - name: Test skill discovery and reporting
         run: python3 scripts/privacy.py --run python3 -m unittest discover -s skills/agent-workflows/skill-doctor/scripts -p 'test_*.py'
       - name: Test delivery ledger

@@ -35,7 +35,6 @@
 验证按改动类型选择，不用无关的大范围测试替代定向检查：
 
 - 文档改动检查 `git diff --check`、修改后的本地链接和最终文件内容。
-- 技能同步逻辑修改运行 `python3 -m unittest discover -s skills/scripts -p 'test_*.py'`。
 - 技能发现与评估逻辑修改运行 `python3 -m unittest discover -s skills/agent-workflows/skill-doctor/scripts -p 'test_*.py'`。
 
 

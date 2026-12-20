@@ -25,7 +25,7 @@ def owned_files(root):
 
 def findings(content, path, policy):
     result = []
-    categories = ('agent-workflows', 'browser-research', 'coding', 'dart-flutter', 'design-media', 'documents', 'tools', 'workstation', 'writing')
+    categories = ('agent-workflows', 'browser-research', 'coding', 'design-media', 'documents', 'tools', 'workstation', 'writing')
     def canonical(value):
         if value == 'scripts/privacy-policy.json':
             return 'macos/manifest/privacy-policy.json'

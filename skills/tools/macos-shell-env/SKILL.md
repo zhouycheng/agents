@@ -1,6 +1,6 @@
 ---
 name: macos-shell-env
-description: Deploy and troubleshoot this workstation project's zsh environment, completions, proxy functions and Flutter shell source while preserving unrelated user configuration.
+description: Deploy and troubleshoot this workstation project's zsh environment, completions and proxy functions while preserving unrelated user configuration.
 ---
 
 # macOS shell environment
@@ -11,4 +11,4 @@ Run `dev-env check shell` first. The source is `manifest/zsh/zshrc.snippet`. Pre
 
 Verify only the affected component with `dev-env verify`.
 
-`proxy on|off|status` controls terminal variables and managed Gradle JVM options. It does not switch system proxy, TUN or an already-running IDE. `flutter_source mirror|official|status` controls shell and future GUI processes; restart an IDE to observe GUI changes. For a completion failure use [zsh-completion.md](references/zsh-completion.md), selecting only the relevant diagnostic section.
+`proxy on|off|status` controls terminal variables and managed Gradle JVM options. It does not switch system proxy, TUN or an already-running IDE. For a completion failure use [zsh-completion.md](references/zsh-completion.md), selecting only the relevant diagnostic section.

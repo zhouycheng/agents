@@ -9,7 +9,6 @@
 ## 维护与验证
 
 ```sh
-python3 -m unittest discover -s scripts -p 'test_*.py'
 python3 -m unittest discover -s agent-workflows/skill-doctor/scripts -p 'test_*.py'
 ```
 
