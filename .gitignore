@@ -23,6 +23,6 @@ __pycache__/
 
 .no-negative-echo-install.lock
 
-# External Tabbit skills managed by the host
-/skills/create-magic-app
-/skills/tabbit
+# Tabbit-managed skill sources, grouped under tools/tabbit
+/skills/tools/tabbit/create-magic-app
+/skills/tools/tabbit/tabbit

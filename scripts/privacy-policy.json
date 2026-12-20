@@ -5,9 +5,10 @@
   "public_addresses": [
     {
       "value": "127.0.0.1",
-      "purpose": "公开的本机回环协议、SDK 测试与第三方登录回调约定",
+      "purpose": "公开的本机回环协议、SDK 测试、FreeCAD MCP 和第三方登录回调约定",
       "paths": [
-        "skills/dart-flutter/dart-collect-coverage/SKILL.md",
+        "skills/tools/freecad-mcp-bridge/SKILL.md",
+        "skills/tools/migrate-hardcoded-app-config/SKILL.md",
         "skills/coding/mcp-builder/reference/mcp_best_practices.md",
         "skills/design-media/chatgpt-imagegen/chatgpt-imagegen",
         "skills/design-media/chatgpt-imagegen/docs/superpowers/plans/2026-07-03-drawstyle-cli.md",
@@ -30,10 +31,7 @@
         "skills/design-media/impeccable/reference/audit.md",
         "skills/design-media/impeccable/reference/critique.md",
         "skills/design-media/impeccable/reference/generate.md",
-        "workstation/macos/manifest/gradle/test-wrapper.py",
-        "workstation/macos/manifest/launchagents/set-flutter-mirror-env.sh",
-        "workstation/macos/manifest/privacy-policy.json",
-        "workstation/macos/manifest/zsh/zshrc.snippet"
+        "workstation/macos/manifest/privacy-policy.json"
       ]
     },
     {
@@ -52,9 +50,8 @@
         "skills/design-media/design-taste-frontend/scripts/consistency.mjs",
         "skills/design-media/design-taste-frontend/scripts/gate.mjs",
         "skills/design-media/design-taste-frontend/scripts/shoot.mjs",
-        "workstation/macos/manifest/launchagents/set-flutter-mirror-env.sh",
-        "workstation/macos/manifest/privacy-policy.json",
-        "workstation/macos/manifest/zsh/zshrc.snippet"
+        "skills/tools/migrate-hardcoded-app-config/SKILL.md",
+        "workstation/macos/manifest/privacy-policy.json"
       ]
     }
   ]
